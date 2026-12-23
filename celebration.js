@@ -2,18 +2,24 @@
   const stage = document.querySelector('.stage');
   let views = 1;
   // Keep local previews separate from the public invitation counter.
-  async function registerView() {
+  async function accessCount(increment) {
     if (location.hostname === 'localhost' || location.hostname === '[::1]' ||
         location.hostname.startsWith('127.')) {
       const response = await fetch('/api/views', {
-        method:'POST', headers:{'X-Invitation-View':'1'}
+        method:increment ? 'POST' : 'GET', cache:'no-store', headers:{'X-Invitation-View':'1'}
       });
       if (!response.ok) throw new Error('Local counter unavailable');
       return (await response.json()).count;
     }
     if (location.protocol !== 'https:') return 1;
     const root = 'projects/jshj-mobilewedding/databases/(default)/documents';
-    const response = await fetch('https://firestore.googleapis.com/v1/'+root+':commit', {
+    const url = 'https://firestore.googleapis.com/v1/'+root;
+    if (!increment) {
+      const result = await fetch(url+'/statistics/views',{cache:'no-store'});
+      if (!result.ok) throw new Error('Firestore HTTP '+result.status);
+      return Number((await result.json()).fields.count.integerValue);
+    }
+    const response = await fetch(url+':commit', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({writes:[{
@@ -26,7 +32,28 @@
     const data = await response.json();
     return Number(data.writeResults[0].transformResults[0].integerValue);
   }
-  const request = registerView().then(count=>{
+  const key = 'jshj-20270424:last-view-kst';
+  async function dailyVisit() {
+    const today = new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+    // Storage may be blocked. In that case only read the total.
+    try {
+      if (localStorage.getItem(key) === today) return accessCount(false);
+      localStorage.setItem(key, today);
+    } catch {
+      return accessCount(false);
+    }
+    try {
+      const count = await accessCount(true);
+      if (!Number.isSafeInteger(count) || count < 1) throw new Error('Invalid counter');
+      return count;
+    } catch (error) {
+      if (localStorage.getItem(key) === today) localStorage.removeItem(key);
+      throw error;
+    }
+  }
+  // Serialize simultaneous first visits from multiple tabs where supported.
+  const visit = navigator.locks ? navigator.locks.request(key,dailyVisit) : dailyVisit();
+  const request = visit.then(count=>{
     if (Number.isSafeInteger(count) && count>0) views=count;
   }).catch(error=>console.warn('조회 수를 저장하지 못했습니다.',error));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');

@@ -12,14 +12,14 @@
 }
 #dateline{
   padding:5.8cqw 2cqw 0;
-  font:600 clamp(16px,4.6cqw,22px)/1.4 system-ui,sans-serif;
+  font-size:clamp(19px,5.4cqw,26px);line-height:1.35;
   letter-spacing:.05em;
   color:white;
   text-shadow:0 1px 4px #231b1499;
 }
 #month{
   margin:1cqw 0 2cqw;
-  font:normal 12cqw/1.08 "Times New Roman",serif;
+  font-size:12cqw;line-height:1.08;
   text-transform:uppercase;
   letter-spacing:.09em;
   padding-left:.09em;
@@ -29,7 +29,7 @@
   grid-template-columns:repeat(7,1fr);
   width:65cqw;
   margin:auto;
-  font:3cqw/1 Arial,sans-serif;
+  font-size:4.3cqw;line-height:1;
 }
 #calendar span{aspect-ratio:42/36;display:grid;place-items:center}
 #calendar .weekday{color:#ffffffa8;font-weight:bold;border-bottom:1px solid #ffffff40}

@@ -1,24 +1,25 @@
 ﻿(() => {
   const id = wedding.naverMapClientId?.trim();
   if (!id) return;
+  const preview = document.getElementById('mapPreview');
   const panel = document.getElementById('venueMap');
 
   const script = document.createElement('script');
   script.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?' + new URLSearchParams({
-    ncpKeyId:id, submodules:'geocoder', callback:'initVenueMap'
+    ncpKeyId:id
   });
-  window.navermap_authFailure = script.onerror = () => { panel.hidden = true; };
-  window.initVenueMap = () => {
+  window.navermap_authFailure = script.onerror = () => { panel.hidden = true; preview.hidden = false; };
+  script.onload = () => {
+    if (!window.naver?.maps?.Map) return;
     const maps = window.naver.maps;
-    maps.Service.geocode({query:wedding.address}, (status,response) => {
-      if (status !== maps.Service.Status.OK) return;
-      const address = response.v2.addresses[0];
-      if (!address) return;
-      const center = new maps.LatLng(Number(address.y),Number(address.x));
-      panel.hidden = false;
-      const map = new maps.Map(panel,{center,zoom:16,zoomControl:true,scrollWheel:false});
-      new maps.Marker({position:center,map,title:wedding.venue});
-    });
+    // https://www.songdocatholic.org/location-contact
+    const center = new maps.LatLng(37.371742,126.663646);
+    panel.hidden = false;
+    const map = new maps.Map(panel,{center,zoom:16,zoomControl:true,
+      zoomControlOptions:{style:maps.ZoomControlStyle.SMALL,position:maps.Position.TOP_RIGHT},
+      scrollWheel:false});
+    new maps.Marker({position:center,map,title:wedding.venue});
+    preview.hidden = true;
   };
   const observer = new IntersectionObserver(entries => {
     if (!entries.some(entry=>entry.isIntersecting)) return;
@@ -27,3 +28,6 @@
   });
   observer.observe(document.getElementById('address'));
 })();
+
+
+

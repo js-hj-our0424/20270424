@@ -121,9 +121,10 @@
 
   const cover = createWriter(stage,ink=>ink('.lettering path',0,16));
   function syncCover(){
-    cover(stage.hasAttribute('data-open') && title.getBoundingClientRect().bottom > 0);
+    cover(!stage.hasAttribute('data-covered') && stage.hasAttribute('data-open') && title.getBoundingClientRect().bottom > 0);
   }
   stage.addEventListener('coverchange',syncCover);
+  stage.addEventListener('covervisibility',syncCover);
   new IntersectionObserver(syncCover).observe(title);
   syncCover();
 
@@ -145,3 +146,4 @@
   },{rootMargin:'0px 0px -8% 0px'}).observe(signature);
   document.getElementById('calendar').addEventListener('click',()=>sync(true));
 })();
+

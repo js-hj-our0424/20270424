@@ -32,33 +32,63 @@
     const t = Math.min(1, Math.max(0,x));
     return t*t*(3-2*t);
   };
+  const frame = stage.querySelector('.mail-frame');
+  const wax = frame.querySelector('.wax');
   let last, pending = false;
   function update(){
     pending = false;
-    const distance = intro.offsetHeight - stage.offsetHeight;
-    const p = distance > 0 ? Math.min(1,Math.max(0,-intro.getBoundingClientRect().top/distance)) : 0;
+    const book = intro.closest('.bound');
+    const distance = book ? stage.clientHeight*1.15 : intro.offsetHeight - stage.offsetHeight;
+    const p = distance > 0 ? Math.min(1,Math.max(0,-(book || intro).getBoundingClientRect().top/distance)) : 0;
     if(p === last) return;
-    if ((p >= .32) !== stage.hasAttribute('data-open')) {
-      stage.toggleAttribute('data-open',p >= .32);
+    if ((p >= .38) !== stage.hasAttribute('data-open')) {
+      stage.toggleAttribute('data-open',p >= .38);
       stage.dispatchEvent(new Event('coverchange'));
     }
     last = p;
-    const reveal = ease((p-.18)/.4);
-    const exit = ease((p-.59)/.41);
+    const rect = frame.getBoundingClientRect();
+    const height = stage.clientHeight;
+    const gap = (height-rect.height)/2;
+    // Lift one edge before releasing the seal from the flap.
+    const peel = ease(p/.105);
+    const fall = Math.min(1,Math.max(0,(p-.105)/.17));
+    const tilt = peel*(1-ease(fall));
+    wax.style.transform = [
+      "translate(-50%,-50%)",
+      "translate("+(fall*142)+"%,"+(fall*fall*215-fall*64-peel*7)+"%)",
+      "perspective(420px)",
+      "rotate("+(-6-9*peel+65*fall)+"deg)",
+      "rotateX("+(tilt*24-fall*48)+"deg)",
+      "rotateY("+(-tilt*31)+"deg)",
+      "scale("+(1+peel*.14-fall*.2)+")"
+    ].join(" ");
+    wax.style.filter = "drop-shadow(1px "+(5+peel*9)+"px "+(4+peel*5)+"px #562c2560)";
+    wax.style.opacity = 1-ease((fall-.45)/.55);
+    const angle = 180*ease((p-.125)/.245);
+    const pull = ease((p-.26)/.48);
+    const expand = ease((p-.68)/.32);
+    const drop = (height-gap+rect.height*.6+30)*ease((p-.28)/.65);
+    const zoom = 1-(1-.88*rect.width/stage.clientWidth)*(1-expand);
+    // Card motion is relative to the screen. Cancel the envelope's translation.
+    const top = (gap+rect.height*.12)*(1-pull)+height*.045*pull*(1-expand);
+    const offset = top-gap-drop;
+    const crop = Math.max(0,height-(rect.height-offset)/zoom);
     const style = stage.style;
-    style.setProperty('--closed',1-ease((p-.15)/.46));
-    style.setProperty('--turn', (104*ease(p/.34))+'deg');
-    style.setProperty('--fade', 1-ease(p/.18));
-    style.setProperty('--drop', (20*reveal+85*exit)+'%');
-    style.setProperty('--rise', (25-21*reveal-4*exit)+'%');
-    style.setProperty('--zoom', .84+.16*exit);
+    frame.classList.toggle('unsealed',angle>=90);
+    style.setProperty('--turn',angle+'deg');
+    style.setProperty('--fade',1-ease((p-.27)/.25));
+    style.setProperty('--drop',drop+'px');
+    style.setProperty('--offset',offset+'px');
+    style.setProperty('--zoom',zoom);
+    style.setProperty('--crop',crop+'px');
   }
   function schedule(){
     if(!pending){pending=true;requestAnimationFrame(update)}
   }
   window.addEventListener('scroll',schedule,{passive:true});
-  window.addEventListener('resize',schedule);
+  window.addEventListener('resize',()=>{last=undefined;schedule()});
   window.addEventListener('pageshow',schedule);
   update();
 })();
+
 

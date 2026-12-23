@@ -1,26 +1,35 @@
 ﻿#intro{height:215vh;height:215svh}
 .stage{
   position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;
-  isolation:isolate;container-type:size;background:#f4ece1;
-  --drop:0%;--turn:0deg;--fade:1;--rise:25%;--zoom:.84;
+  isolation:isolate;container-type:size;background:transparent;
+  --drop:0px;--turn:0deg;--fade:1;--offset:0px;--zoom:.82;--crop:100%;
 }
-.stage{background:#e6dfd4}
 .mail-frame{
-  --closed-height:min(88cqh,141cqw);
-  position:absolute;inset:0;margin:auto;overflow:hidden;
-  width:calc(100% - 6cqw * var(--closed,1));
-  height:calc(100% - (100% - var(--closed-height)) * var(--closed,1));
-  border-radius:calc(9px * var(--closed,1));
-  background:#f4ece1;
+  --closed-width:min(94cqw,121.44cqh);
+  position:absolute;inset:0;margin:auto;
+  width:var(--closed-width);height:calc(var(--closed-width) / 1.38);
+  transform:translateY(var(--drop));
+  border-radius:9px;
   box-shadow:0 10px 28px #563b2329,0 1px 3px #563b2326;
 }
+.mail-frame .portrait{
+  inset:0 auto auto 50%;width:100cqw;height:100cqh;
+  transform:translate(-50%,var(--offset)) scale(var(--zoom));
+  transform-origin:center top;
+  clip-path:inset(0 0 var(--crop) 0);
+}
+.mail-frame .back,.pocket,.flap{border-radius:9px;overflow:hidden}
+.lid{z-index:2}
+.unsealed .lid{z-index:-1}
+
+.unsealed .flap{--paper:linear-gradient(#e6d4bc,#fbefdd)}
 .mail-frame>div,.stock{position:absolute;inset:0}
 .stock{background:var(--paper)}
 .stock::after{content:"";position:absolute;inset:0;background:url(grain.svg);mix-blend-mode:multiply;opacity:.21}
-.back{--paper:linear-gradient(#e6d4bc,#f6ecdf);transform:translateY(var(--drop))}
+.back{--paper:linear-gradient(#e6d4bc,#f6ecdf);}
 .portrait{
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:69% 31%;box-shadow:0 2px 24px #462d1733;
-  transform:translateY(var(--rise)) scale(var(--zoom));transform-origin:center top;
+  
 }
 .print{position:relative;overflow:hidden;background:#fffaf2}
 
@@ -35,12 +44,12 @@
   justify-content:center;gap:min(2.2cqh,5cqw);isolation:isolate;position:relative;
 }
 .family-card::before{content:"";position:absolute;inset:0;z-index:-1;background:url(grain.svg);opacity:.09}
-.family-card small{font-size:min(2.9cqw,1.6cqh);letter-spacing:.34em;color:#d6b990}
-#coverCaption{margin:0 2%;text-align:center;white-space:pre;font:400 min(3.4cqw,2cqh)/2 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.035em}
-.families{font-size:min(3.35cqw,1.8cqh);line-height:2;letter-spacing:.035em}
+.family-card small{font-size:min(3.7cqw,1.95cqh);letter-spacing:.34em;color:#d6b990}
+#coverCaption{margin:0 2%;text-align:center;white-space:pre;font-size:min(4.2cqw,2.3cqh);line-height:1.65;letter-spacing:0}
+.families{font-size:min(4.4cqw,2.3cqh);line-height:1.65;letter-spacing:.035em}
 .families::before{content:"";display:block;width:9%;margin:0 auto 1.5cqh;height:1px;background:#b59564aa}
 .families b{margin-left:.4em;color:#fff9f0;letter-spacing:.12em}
-.pocket{transform:translateY(var(--drop));filter:drop-shadow(0 -2px 4px #73513330)}
+.pocket{filter:drop-shadow(0 -2px 4px #73513330)}
 .sides{
   --paper:linear-gradient(108deg,#fff4e4,#f7e8d5 53%,#fff6e9);
   clip-path:polygon(0 18%,50% 58%,100% 18%,100% 100%,0 100%);
@@ -48,11 +57,17 @@
 /* The front seam meets the two side folds beneath the seal. */
 .face{clip-path:polygon(0 73%,43% 52%,46% 51%,50% 50.6%,54% 51%,57% 52%,100% 73%,100% 100%,0 100%);
  background:linear-gradient(150deg,#e3cdb0 39%,#fff4e4 59%,#fff8ee)}
-.pocket header{position:absolute;bottom:13%;width:100%;color:#775845;opacity:var(--fade);font-size:min(4cqw,3.4cqh);line-height:1.6;text-shadow:0 1px white}
-.pocket h1{font-size:min(5.8cqw,4.6cqh);margin:0}
+.pocket header{position:absolute;bottom:9%;width:100%;color:#775845;opacity:var(--fade);font-size:min(4cqw,3.4cqh);line-height:1.6;text-shadow:0 1px white}
+.pocket h1{font-size:calc(var(--closed-width) * .06);line-height:1.4;margin:0}
 .lid{transform-origin:50% 0;transform:perspective(1700px) rotateX(var(--turn));filter:drop-shadow(0 4px 6px #724b2438)}
 .flap{--paper:linear-gradient(165deg,#fffaf1,#ffefdb 55%);clip-path:polygon(0 0,100% 0,100% 19%,54% 55%,46% 55%,0 19%)}
-.lid .wax{position:absolute;width:min(25cqw,14cqh);left:50%;top:55%;transform:translate(-50%,-50%) rotate(-6deg);filter:drop-shadow(1px 5px 4px #562c2560)}
+.mail-frame .wax{
+  position:absolute;z-index:3;pointer-events:none;
+  width:calc(var(--closed-width) * .16);left:50%;top:55%;
+  transform-origin:18% 80%;
+  transform:translate(-50%,-50%) perspective(420px) rotate(-6deg);
+  filter:drop-shadow(1px 5px 4px #562c2560);
+}
 @media(prefers-reduced-motion:reduce){#intro{height:100svh}.stage{position:relative}}
 
 
@@ -63,3 +78,6 @@
 
 
 .print.photo-slot,.photo-date.photo-slot{background:#e32636}
+.baptism{font-size:.83em;letter-spacing:.02em;white-space:nowrap}
+.pocket .baptism{color:#90694e}
+.families .baptism{color:#e1c79e}

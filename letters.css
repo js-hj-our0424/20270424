@@ -4,8 +4,8 @@
   align-items:center;min-height:100svh;padding:64px 30px;
   background:var(--sheet,#fff9ee);
 }
-#letters .tinted{--sheet:#f0f3e7}
-#letters .location{--sheet:#fcf0e6}
+
+
 #letters section:not(.photo-date)::before{
   content:"";position:absolute;inset:0;z-index:-1;
   background:url(grain.svg);opacity:.1;mix-blend-mode:multiply;
@@ -15,7 +15,7 @@
   border:1px solid #a98d605e;outline:1px solid #a98d6030;outline-offset:4px;
 }
 #venue{white-space:pre-line;line-height:1.55}
-#count{width:100%}
+
 #letters h2:not(#month){margin:24px auto 12px}
 #letters small{letter-spacing:.34em}
 #letters .photo-date{min-height:100svh}
@@ -28,31 +28,74 @@
   grid-area:1 / 1;width:100%;height:100%;min-width:0;
 
 }
-.fold{
-  position:absolute;inset:0;pointer-events:none;
-  filter:drop-shadow(0 8px 9px #47301c55);
-}
-.fold::before{
-  content:"";position:absolute;left:-25%;width:150%;height:100%;
-  top:var(--edge);transform-origin:50% 0;
-  transform:rotate(var(--angle)) translateY(-100%);
-  background:linear-gradient(to top,#beaa90 0,#fef8ee 1.2%,#fffaf0 5%,#dfcfbb 30%,#f6ebda 95%);
-  border-bottom:1px solid #fffaf3;
-  clip-path:inset(calc(100% - var(--depth)) 0 0);
-}
-.fold::after{
-  content:"";position:absolute;left:-25%;width:150%;height:100%;
-  top:var(--edge);transform-origin:50% 0;
-  transform:rotate(var(--angle)) translateY(-100%);
-  background:url(grain.svg);opacity:.16;
-  clip-path:inset(calc(100% - var(--depth)) 0 0);
+.bound #intro{height:100svh;grid-area:1/1;min-width:0;background:#edece5}
+.bound .stage{position:relative}
+.bound .stack{touch-action:pan-y pinch-zoom;grid-template-columns:100%}
+.bound .stack{background:#edece5}
+.bound .stack > *{
+  transform-origin:center;
+  box-shadow:0 7px 19px #40261138,0 1px 3px #48331c22;
 }
 @media(max-height:540px),(prefers-reduced-motion:reduce){
   #letters section:not(.photo-date){min-height:80svh}
 }
 
-#venueMap{width:100%;height:clamp(150px,29svh,280px);flex:none;margin:8px 0 12px;border-radius:10px;overflow:hidden}
+#letters section.location{
+  background:transparent;box-shadow:none;padding:2.4svh 5.5%;
+  font-size:clamp(15px,min(4.55vw,2.28svh),20px);line-height:1.37;
+}
+#letters .location::before,#letters .location::after{display:none}
+.location small{color:#647858;font-size:.86em}
+#letters #directions{font-size:1.54em;line-height:1.25;margin:4px 0 2svh}
+.location p{margin:0}
+.location #venue{font-size:1.07em;line-height:1.28;text-wrap:balance}
+.location #address{margin-top:.55em;color:#526054}
+.map-area{position:relative;width:100%;height:clamp(114px,24svh,245px);flex:0 1 auto;min-height:90px;margin:1.4svh 0}
+#venueMap,#mapPreview{position:absolute;inset:0;border-radius:8px;overflow:hidden}
+#mapPreview{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#486346;text-decoration:none;background:#7280630b;border:1px solid #697f5d40}
+#mapPreview[hidden]{display:none}
+#mapPreview svg{width:29px}
+.travel-actions{display:flex;gap:10px;position:relative}
+.travel-actions :is(#map,#copy){
+  font-size:1em;display:inline-flex;align-items:center;gap:7px;padding:7px 14px;
+  background:transparent;color:#3c573e;border:1px solid #71886680;border-radius:5px;margin:0
+}
+.travel-actions svg,.transit svg{width:1.12em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+#status:not(:empty){position:absolute;bottom:115%;left:50%;transform:translateX(-50%);background:#304936;color:white;padding:5px 12px;border-radius:5px;width:max-content;max-width:80vw;font-size:16px}
+#status:empty{display:none}
+.transit{width:100%;text-align:left;display:grid;gap:1.8svh;margin-top:2.9svh}
+.transit h3{font-size:1.1em;display:flex;gap:8px;align-items:center;color:#436345;margin:0 0 .2em;font-weight:400}
+.transit p{color:#42483f}
+@media(max-height:715px){
+  #letters section.location{padding:10px 5%;font-size:15px}
+  #letters #directions{margin:0 0 6px}
+  .map-area{margin:6px 0;height:19svh}
+  .transit{margin-top:12px;gap:8px}
+}
+/* Local preview photo from https://ohandrew.tistory.com/7075425 */
+#letters section.location{
+  background:linear-gradient(#15100bb8,#19130eac 26%,#19140e44 44%,#16120eac 62%,#14120fc4 85%,#14120fd4),url("songdo-sanctuary.jpg") 52% 50%/cover no-repeat;
+  color:#fffaf0;text-shadow:0 1px 4px #181009;
+}
+.location #address,.transit p{color:#fffaf0}
+.location small,.transit h3{color:#ffe5b7}
+.location #mapPreview,.location .travel-actions :is(#map,#copy){
+  color:#fff9eb;background:#16130e52;border-color:#fff4d977;text-shadow:0 1px 4px #16130e;
+}
+#venueMap{text-shadow:none}
+#venueMap{width:100%;height:100%}
 
-#letters section:has(#venueMap:not([hidden])){padding:30px 25px}
-#letters section:has(#venueMap:not([hidden])) :is(#venue,#address){margin:5px 0}
-#letters section:has(#venueMap:not([hidden])) #venue{font-size:20px}
+/* Empty stationery until the couple supplies each section. */
+#letters .draft{padding:32px 36px}
+#letters .draft h2{font-size:clamp(24px,4svh,32px);margin:10px 0}
+.draft .ruled:empty{
+  --line:min(5.5svh,44px);
+  width:95%;height:calc(4 * var(--line));
+  background:repeating-linear-gradient(transparent 0 calc(var(--line) - 1px),#a98d6040 calc(var(--line) - 1px) var(--line));
+}
+.draft.mass .ruled:empty{height:calc(6 * var(--line))}
+.draft.replies{--sheet:#f0f3e7}
+.draft.replies .ruled:empty{height:calc(2 * var(--line))}
+#rsvp{margin-bottom:7svh}
+.draft.gifts{--sheet:#fff5ea}
+.draft.closing{--sheet:#faf4e8}
