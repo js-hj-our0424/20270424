@@ -46,6 +46,7 @@
     const reveal = ease((p-.18)/.4);
     const exit = ease((p-.59)/.41);
     const style = stage.style;
+    style.setProperty('--closed',1-ease((p-.15)/.46));
     style.setProperty('--turn', (104*ease(p/.34))+'deg');
     style.setProperty('--fade', 1-ease(p/.18));
     style.setProperty('--drop', (20*reveal+85*exit)+'%');
