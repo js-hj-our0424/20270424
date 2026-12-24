@@ -1,8 +1,8 @@
 // Each path follows one pen stroke in a 24 by 28 character box.
 (() => {
   const strokes = {
-    '우':['M12 3C3 2 3 13 12 12C21 11 20 1 10 3','M1 17Q10 15 22 15','M12 16L11 26'],
-    '리':['M3 5L13 4L12 11L3 13L3 21Q10 19 15 17','M21 2Q19 16 20 26'],
+    '저':['M2 6Q7 6 14 4Q11 13 1 21','M8 13Q12 15 15 19','M13 12L20 11','M21 2Q19 14 20 26'],
+    '희':['M6 3L10 4','M1 8Q8 7 16 6','M9 10C1 9 1 19 8 18C15 17 16 9 8 10','M1 23Q8 22 17 20','M21 2Q20 14 20 26'],
     ',':['M7 21Q8 23 4 27'],
     '결':['M2 4L11 3Q10 9 3 13','M13 6L19 5','M13 10L19 9','M20 1L19 14','M5 16L19 15L18 20L6 21L6 26Q13 26 21 24'],
     '혼':['M9 2L14 3','M3 7Q11 6 21 5','M12 8C5 8 5 14 12 14C19 14 19 7 11 8','M12 14L11 18','M1 19Q11 17 23 17','M5 21L5 26L20 25'],
@@ -47,7 +47,7 @@
   }
   const stage = document.querySelector('.stage');
   const title = stage.querySelector('.lettering');
-  const first = glyph('우',36,0,-3)+glyph('리',61,1,3)+glyph(',',85,0,0);
+  const first = glyph('저',36,0,-3)+glyph('희',61,1,3)+glyph(',',85,0,0);
   const second = Array.from('결혼합니다',(ch,i)=>glyph(ch,2+25*i,35+i%2,[2,-2,3,-3,1][i])).join('');
   title.innerHTML = '<svg viewBox="0 0 130 66" aria-hidden="true">'+first+second+'</svg>';
   const signature = document.getElementById('signature');
@@ -61,6 +61,7 @@
   signature.innerHTML = '<svg viewBox="0 0 '+(letters.length*25+4)+' 31" aria-hidden="true">'+groups.join('')+'</svg>';
 
   }
+  const farewell = document.getElementById('farewell');
   const page = document.querySelector('.photo-date');
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   function createWriter(page,configure){
@@ -105,13 +106,31 @@
     };
   }
 
+  // Reveal the actual body font, keeping its metrics and spacing intact.
+  const lines = farewell.querySelectorAll(':scope > span');
+  const heart = farewell.querySelector('.heart');
+  const hidden = 'inset(0 100% 0 0)';
+  lines.forEach(line=>line.style.clipPath=hidden);
+  heart.style.strokeDasharray='1';
+  heart.style.strokeDashoffset='1';
+  new IntersectionObserver((entries,observer)=>{
+    if(!entries.some(entry=>entry.intersectionRatio>=.85)) return;
+    observer.disconnect();
+    lines.forEach((line,index)=>{
+      line.animate([{clipPath:hidden},{clipPath:'inset(0 0% 0 0)'}],
+        {duration:1200,delay:index*1340,fill:'forwards'});
+    });
+    heart.animate([{strokeDashoffset:1},{strokeDashoffset:0}],
+      {delay:2680,duration:720,fill:'forwards',easing:'ease-in-out'});
+  },{threshold:.85}).observe(farewell);
   const cover = createWriter(stage,ink=>ink('.lettering path',0,16));
   function syncCover(){
-    cover(stage.hasAttribute('data-open') && title.getBoundingClientRect().bottom > 0);
+    const rect=title.getBoundingClientRect();
+    cover(stage.hasAttribute('data-open') && rect.top>=0 && rect.bottom<=innerHeight);
   }
   stage.addEventListener('coverchange',syncCover);
 
-  new IntersectionObserver(syncCover).observe(title);
+  new IntersectionObserver(syncCover,{threshold:1}).observe(title);
   syncCover();
 
   const calendar = createWriter(page,ink=>{
@@ -120,9 +139,14 @@
     ink('.chosen .arrow path:last-child',145);
     ink('.chosen .ring path',590,0,120);
   });
-  new IntersectionObserver((entries,observer)=>{
-    if (!entries.some(entry=>entry.isIntersecting)) return;
-    observer.disconnect();
+  function checkCalendar(){
+    const rect=signature.getBoundingClientRect();
+    if(page.getBoundingClientRect().top>innerHeight*.18 || rect.top<0 || rect.bottom>innerHeight) return;
     calendar(true);
-  },{rootMargin:'0px 0px -8% 0px'}).observe(signature);
+    window.removeEventListener('scroll',checkCalendar);
+    window.removeEventListener('resize',checkCalendar);
+  }
+  window.addEventListener('scroll',checkCalendar,{passive:true});
+  window.addEventListener('resize',checkCalendar);
+  checkCalendar();
 })();

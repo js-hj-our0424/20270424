@@ -35,14 +35,8 @@
   const frame = stage.querySelector('.mail-frame');
   const wax = frame.querySelector('.wax');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let progress = reduced.matches || window.scrollY > 0 ? 1 : 0;
-  let target = progress, frameId = 0, previous = 0;
+  let previous, pending=false;
   function render(p){
-    if ((p >= .38) !== stage.hasAttribute('data-open')) {
-      stage.toggleAttribute('data-open',p >= .38);
-      stage.dispatchEvent(new Event('coverchange'));
-    }
-
     const rect = frame.getBoundingClientRect();
     const height = stage.clientHeight;
     const gap = (height-rect.height)/2;
@@ -67,7 +61,7 @@
     const drop = (height-gap+rect.height*.6+30)*ease((p-.28)/.65);
     const zoom = 1-(1-.88*rect.width/stage.clientWidth)*(1-expand);
     // Card motion is relative to the screen. Cancel the envelope's translation.
-    const top = (gap+rect.height*.12)*(1-pull)+height*.045*pull*(1-expand);
+    const top = (gap+rect.height*.12)*(1-pull)+height*.09*pull*(1-expand);
     const offset = top-gap-drop;
     const crop = Math.max(0,height-(rect.height-offset)/zoom);
     const style = stage.style;
@@ -78,32 +72,29 @@
     style.setProperty('--offset',offset+'px');
     style.setProperty('--zoom',zoom);
     style.setProperty('--crop',crop+'px');
-  }
-  // Scroll only triggers the seal. The document always moves at native speed.
-  function animate(now){
-    const step = Math.max(0,now-previous)/1100;
-    previous = now;
-    progress = target ? Math.min(1,progress+step) : Math.max(0,progress-step);
-    render(progress);
-    frameId = progress === target ? 0 : requestAnimationFrame(animate);
-  }
-  function sync(){
-    const next = reduced.matches || window.scrollY > 0 ? 1 : 0;
-    if(reduced.matches){
-      cancelAnimationFrame(frameId);
-      frameId = 0;
-      render(progress = target = 1);
-    } else if(next !== target){
-      target = next;
-      if(!frameId){
-        previous = performance.now();
-        frameId = requestAnimationFrame(animate);
-      }
+    const open = p >= .76;
+    if(open !== stage.hasAttribute('data-open')){
+      stage.toggleAttribute('data-open',open);
+      stage.dispatchEvent(new Event('coverchange'));
     }
   }
-  window.addEventListener('scroll',sync,{passive:true});
-  window.addEventListener('pageshow',sync);
-  reduced.addEventListener('change',sync);
-  new ResizeObserver(()=>render(progress)).observe(stage);
-  render(progress);
+  function update(){
+    pending=false;
+    const distance=intro.offsetHeight-stage.offsetHeight;
+    const travel=reduced.matches || distance<=0 ? 1 :
+      Math.max(0,Math.min(1,-intro.getBoundingClientRect().top/distance));
+    // Reserve the last third of the gesture for gently expanding the open card.
+    const p=travel<.68 ? travel*.78/.68 : .78+(travel-.68)*.22/.32;
+    if(previous===p) return;
+    previous=p;
+    render(p);
+  }
+  function schedule(){
+    if(!pending){pending=true;requestAnimationFrame(update)}
+  }
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('pageshow',schedule);
+  reduced.addEventListener('change',schedule);
+  new ResizeObserver(()=>{previous=undefined;schedule()}).observe(stage);
+  update();
 })();

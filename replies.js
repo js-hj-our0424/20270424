@@ -57,7 +57,7 @@
     }).catch(error=>{connection=null;throw error});
     return connection;
   }
-  get('storageNote').textContent = preview ? '미리보기 · 이 브라우저에만 저장돼요.' : '작성한 기기의 같은 브라우저에서만 삭제할 수 있어요.';
+  if (preview) get('storageNote').hidden=false;
   const observer = new IntersectionObserver(([entry])=>{
     if(!entry.isIntersecting) return;
     observer.disconnect();
@@ -118,7 +118,7 @@
     }catch{list.textContent='비공개 편지를 불러오지 못했어요.'}
   };
   get('closePrivate').onclick=()=>dialog.close();
-  dialog.onclose=()=>get('privateList').replaceChildren();
+  dialog.onclose=()=>{get('privateList').replaceChildren();schedule()};
 
   form.onsubmit=async event=>{
     event.preventDefault();
@@ -143,6 +143,20 @@
     node.querySelector('span').textContent='From. '+item.name;
     node.querySelector('time').textContent=new Date(item.createdAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'});
     node.querySelector('p').textContent=item.text;
+    if(!privateNote){
+      const open=document.createElement('button');
+      open.className='readNote';
+      open.setAttribute('aria-haspopup','dialog');
+      open.append(node.querySelector('span'),node.querySelector('p'));
+      node.replaceChildren(open);
+      open.onclick=()=>{
+        reader.querySelector('strong').textContent='From. '+item.name;
+        reader.querySelector('p').textContent=item.text;
+        reader.showModal();
+        schedule();
+      };
+    }
+
     if(item.uid===db.uid){
       const button=document.createElement('button');
       button.textContent='삭제';
@@ -152,48 +166,71 @@
         try{await db.remove(item.id,privateNote);if(privateNote){node.remove();if(!get("privateList").childElementCount) dialog.close();}state.textContent='편지를 삭제했어요.'}
         catch{state.textContent='삭제하지 못했어요. 다시 시도해 주세요.';button.disabled=false}
       };
-      node.querySelector('header').append(button);
+      (privateNote?node.querySelector('header'):node).append(button);
     }
     return node;
   }
+  const reader=get('readLetter');
+  get('closeLetter').onclick=()=>reader.close();
+  reader.onclose=()=>{
+    reader.querySelector('p').textContent='';
+    if(notes.contains(document.activeElement) && !document.activeElement.matches(':focus-visible')) document.activeElement.blur();
+    schedule();
+  };
+  let first=0, capacity=1, motion;
+  function windowRows(start,count){
+    return Array.from({length:count},(_,i)=>card(entries[(start+i)%entries.length]));
+  }
+  function paint(){
+    if(motion){motion.cancel();motion=null}
+    moving=false;
+    notes.replaceChildren(...windowRows(first,Math.min(entries.length,capacity)));
+    if(!entries.length) notes.textContent='첫 번째 축하 편지를 기다리고 있어요.';
+    schedule();
+  }
+  function fit(){
+    const height=box.clientHeight;
+    capacity=Math.max(1,Math.floor(height/40));
+    notes.style.setProperty('--row-height',height/capacity+'px');
+    first=0;
+    paint();
+  }
   function render(items){
     entries=items;
-    notes.getAnimations().forEach(a=>a.cancel());
-    moving=false;
+    first=0;
     get('total').textContent='받은 편지  '+items.length+'통';
-    notes.replaceChildren(...items.map(item=>card(item)));
-    if(!items.length) notes.textContent='첫 번째 축하 편지를 기다리고 있어요.';
-    schedule();
+    paint();
   }
   function schedule(){
     clearTimeout(timer);
-    const overflow=entries.length>1 && notes.offsetHeight>box.clientHeight;
+    const overflow=entries.length>capacity;
     pause.hidden=prev.hidden=next.hidden=!overflow;
     pause.textContent=paused?'재생':'멈춤';
-    if(overflow && !paused && !moving && !document.hidden && !notes.matches(':focus-within'))
-      timer=setTimeout(()=>slide(true),5200);
+    if(overflow && !paused && !moving && !document.hidden && !reader.open && !dialog.open && !notes.matches(':focus-within'))
+      timer=setTimeout(()=>slide(1),3000);
   }
-  function slide(forward){
-    if(moving || notes.children.length<2)return;
+  function slide(step){
+    if(moving || entries.length<=capacity)return;
     clearTimeout(timer);
     moving=true;
-    if(!forward) notes.prepend(notes.lastElementChild);
-    const delta=notes.children[1].offsetTop-notes.firstElementChild.offsetTop;
+    const count=Math.abs(step);
+    const target=(first+step+entries.length)%entries.length;
+    if(step<0) notes.prepend(...windowRows(target,count));
+    else notes.append(...windowRows(first+capacity,count));
+    const delta=box.clientHeight*count/capacity;
     const frames=[{transform:'translateY(0)'},{transform:'translateY(-'+delta+'px)'}];
-    const animation=notes.animate(forward?frames:frames.reverse(),{duration:reduced.matches?0:620,easing:'ease-in-out'});
-    animation.onfinish=()=>{
-      if(forward) notes.append(notes.firstElementChild);
-      moving=false;
-      schedule();
+    const current=motion=notes.animate(step>0?frames:frames.reverse(),{duration:reduced.matches?0:390,easing:'ease-in-out',fill:'forwards'});
+    current.onfinish=()=>{
+      if(current!==motion)return;
+      first=target;
+      paint();
     };
   }
   pause.onclick=()=>{paused=!paused;schedule()};
-  prev.onclick=()=>slide(false);
-  next.onclick=()=>slide(true);
+  prev.onclick=()=>slide(-capacity);
+  next.onclick=()=>slide(capacity);
   notes.addEventListener('focusin',()=>clearTimeout(timer));
   notes.addEventListener('focusout',()=>setTimeout(schedule,0));
-  notes.addEventListener('pointerdown',()=>{paused=true;schedule()});
-  new ResizeObserver(schedule).observe(box);
-  new ResizeObserver(schedule).observe(notes);
+  new ResizeObserver(fit).observe(box);
   document.addEventListener('visibilitychange',schedule);
 })();

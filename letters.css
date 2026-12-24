@@ -18,18 +18,18 @@
 
 #letters h2:not(#month){margin:24px auto 12px}
 #letters small{letter-spacing:.34em}
-#letters .photo-date{width:100%;aspect-ratio:auto;min-height:100svh}
+#letters .photo-date{width:100%;aspect-ratio:auto;min-height:calc(100 * var(--page-unit))}
 #letters section.location{
-  background:transparent;box-shadow:none;padding:clamp(30px,6svh,64px) 5.5%;
-  font-size:clamp(15px,min(4.55vw,2.28svh),20px);line-height:1.37;
+  background:transparent;box-shadow:none;padding:clamp(30px,calc(6 * var(--page-unit)),64px) 5.5%;
+  font-size:clamp(15px,min(4.55vw,calc(2.28 * var(--page-unit))),20px);line-height:1.37;
 }
 #letters .location::before,#letters .location::after{display:none}
 .location small{color:#647858;font-size:.86em}
-#letters #directions{font-size:1.54em;line-height:1.25;margin:4px 0 2svh}
+#letters #directions{font-size:1.54em;line-height:1.25;margin:4px 0 calc(2 * var(--page-unit))}
 .location p{margin:0}
 .location #venue{font-size:1.07em;line-height:1.28;text-wrap:balance}
 .location #address{margin-top:.55em;color:#526054}
-.map-area{position:relative;width:100%;height:clamp(114px,24svh,245px);flex:0 1 auto;min-height:90px;margin:1.4svh 0}
+.map-area{position:relative;width:100%;height:clamp(114px,calc(24 * var(--page-unit)),245px);flex:0 1 auto;min-height:90px;margin:calc(1.4 * var(--page-unit)) 0}
 #venueMap,#mapPreview{position:absolute;inset:0;border-radius:8px;overflow:hidden}
 #mapPreview{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#486346;text-decoration:none;background:#7280630b;border:1px solid #697f5d40}
 #mapPreview[hidden]{display:none}
@@ -42,15 +42,15 @@
 .travel-actions svg,.transit svg{width:1.12em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
 #status:not(:empty){position:absolute;bottom:115%;left:50%;transform:translateX(-50%);background:#304936;color:white;padding:5px 12px;border-radius:5px;width:max-content;max-width:80vw;font-size:16px}
 #status:empty{display:none}
-.transit{width:100%;text-align:left;display:grid;gap:1.8svh;margin-top:2.9svh}
+.transit{width:100%;text-align:left;display:grid;gap:calc(1.8 * var(--page-unit));margin-top:calc(2.9 * var(--page-unit))}
 .transit h3{font-size:1.1em;display:flex;gap:8px;align-items:center;color:#436345;margin:0 0 .2em;font-weight:400}
 .transit p{color:#42483f}
-@media(max-height:715px){
-  #letters section.location{padding:10px 5%;font-size:15px}
-  #letters #directions{margin:0 0 6px}
-  .map-area{margin:6px 0;height:19svh}
-  .transit{margin-top:12px;gap:8px}
-}
+:where(.short-715) :is(#letters section.location){padding:10px 5%;font-size:15px}
+:where(.short-715) :is(#letters #directions){margin:0 0 6px}
+:where(.short-715) :is(.map-area){margin:6px 0;height:calc(19 * var(--page-unit))}
+:where(.short-715) :is(.transit){margin-top:12px;gap:8px}
+
+
 /* Local preview photo from https://ohandrew.tistory.com/7075425 */
 #letters section.location{
   background:#fffaf1;
@@ -67,12 +67,19 @@
 
 /* Empty stationery until the couple supplies each section. */
 #letters .draft{padding:55px 36px}
-#letters .draft h2{font-size:clamp(24px,4svh,32px);margin:10px 0}
+#letters .draft h2{font-size:clamp(24px,calc(4 * var(--page-unit)),32px);margin:10px 0}
 .draft .ruled:empty{
-  --line:min(5.5svh,44px);
+  --line:min(calc(5.5 * var(--page-unit)),44px);
   width:95%;height:calc(4 * var(--line));
   background:repeating-linear-gradient(transparent 0 calc(var(--line) - 1px),#a98d6040 calc(var(--line) - 1px) var(--line));
 }
 .draft.mass .ruled:empty{height:calc(6 * var(--line))}
 .draft.gifts{--sheet:#fff5ea}
-.draft.closing{--sheet:#faf4e8}
+
+#letters section.closing{--sheet:#faf4e8;padding:clamp(52px,calc(8 * var(--page-unit)),86px) 8%;min-height:calc(94 * var(--page-unit));container-type:inline-size}
+#letters #closingTitle{font-size:clamp(23px,7cqw,31px);margin:5cqw 0 7cqw;color:#4b533f}
+#closingMessage{width:100%;font-size:clamp(16px,5.3cqw,21px);line-height:1.8;color:#494839;text-wrap:balance}
+#closingMessage p{margin:0 0 5cqw}
+#farewell{position:relative;width:max-content;margin:9cqw 6% 0 auto;padding-right:2.8em;text-align:right}
+#farewell>span{display:block;white-space:nowrap}
+#farewell svg{position:absolute;right:0;bottom:0;width:2.5em;fill:none;stroke:#bd6354;stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round}

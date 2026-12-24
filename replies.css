@@ -1,5 +1,5 @@
 #letters section.replies{
-  padding:0 max(7%,26px) 4svh;min-height:100svh;background:#faf5e9;color:#374f40;
+  padding:0 max(7%,26px) calc(4 * var(--page-unit));min-height:calc(100 * var(--page-unit));background:#faf5e9;color:#374f40;
   justify-content:flex-start;font-size:clamp(16px,4.6vw,20px);line-height:1.35
 }
 .replies :is(input,textarea,button){font:inherit;color:inherit;min-width:0;border:0;background:none}
@@ -8,8 +8,8 @@
 .replies :focus-visible{outline:2px solid #a4754d;outline-offset:1px}
 .replies p{margin:0}
 #rsvp,#guestbook{width:100%}
-#rsvp{height:min(19.9svh,160px);padding-top:14px;margin:0;display:grid;align-content:center;gap:min(.7svh,6px);border-bottom:1px dashed #bda67c}
-#letters #rsvp h2{font-size:clamp(20px,3.3svh,27px);margin:0;line-height:1.15}
+#rsvp{height:min(calc(19.9 * var(--page-unit)),160px);padding-top:14px;margin:0;display:grid;align-content:center;gap:min(calc(.7 * var(--page-unit)),6px);border-bottom:1px dashed #bda67c}
+#letters #rsvp h2{font-size:clamp(20px,calc(3.3 * var(--page-unit)),27px);margin:0;line-height:1.15}
 .answer,.from,.send,.mailNav,.note header{display:flex;align-items:center;gap:7px}
 .answer input,.from input{flex:1}
 .answer input{background:#ffffff90;border:1px solid #cebea4;padding:5px 8px;border-radius:6px}
@@ -18,9 +18,9 @@
 .answer button:last-child{background:#995e52}
 .answer button[aria-pressed=true]::before{content:'✓ '}
 #answerState,#bookState,#storageNote,.send span{font-size:clamp(14px,3.9vw,16px);color:#735846;line-height:1.15}
-#guestbook{padding-top:2.6svh}
+#guestbook{padding-top:calc(2.6 * var(--page-unit))}
 #guestbook small{font-size:13px;color:#936041}
-#letters #guestbook h2{margin:3px auto 1.6svh}
+#letters #guestbook h2{margin:3px auto calc(1.6 * var(--page-unit))}
 #letterForm,.note{padding:12px 16px;background:#fffdf6;text-align:left;border:1px solid #e2d4bb;box-shadow:0 3px 8px #6d482010;border-radius:3px}
 .from{color:#955b49}
 .from span{outline:1px dashed #ba8c73;outline-offset:2px;padding:0 4px;transform:rotate(8deg)}
@@ -30,38 +30,41 @@
 .mailNav{height:36px;margin-bottom:5px;font-size:16px}
 .mailNav span{margin-right:auto}
 .mailNav button{padding:5px 6px}
-#mailBox{height:clamp(190px,32svh,330px);overflow:hidden}
+#mailBox{height:clamp(190px,calc(32 * var(--page-unit)),330px);overflow:hidden}
 #notes{display:grid;gap:10px}
 .note{position:relative;border-left:3px solid #a5af95;overflow-wrap:anywhere}
 .note header{font-size:16px;color:#885746}
 .note time{margin-left:auto;white-space:nowrap;font-size:14px;color:#786955}
 .note button{white-space:nowrap;padding:2px 4px}
-.note p{white-space:pre-wrap;line-height:1.5;max-height:clamp(90px,17svh,195px);overflow:auto;margin-top:6px}
+.note p{white-space:pre-wrap;line-height:1.5;max-height:clamp(90px,calc(17 * var(--page-unit)),195px);overflow:auto;margin-top:6px}
 #storageNote{margin-top:8px}
-@media(max-height:560px){
-  #letters #rsvp h2{display:none}
-  #rsvp{gap:2px}
-  .answer :is(input,button){padding:3px}
-  #answerState{font-size:13px}
-}
-#letters #guestbook h2{font-size:clamp(20px,3.3svh,27px);line-height:1.15}
-#mailBox{mask-image:linear-gradient(black 94%,transparent)}
-@media(max-height:730px){
-  #rsvp{gap:3px}
-  #guestbook{padding-top:1.6svh;font-size:16px}
-  #guestbook small{display:none}
-  #letters #guestbook h2{margin:0 auto 6px}
-  #letterForm,.note{padding:7px 10px}
-  #message{height:3.2em;margin:3px 0 6px}
-  #bookState{margin:3px auto}
-  .mailNav{height:30px;margin:0}
-  #mailBox{height:29svh}
-  .note p{max-height:15svh}
-  #storageNote{margin:4px auto 0}
-  .answer button{padding:5px 2px}
-  #answerState{font-size:13px}
-}
-@media(max-height:480px){#rsvp{padding-top:4px}#letters section.replies::after{display:none}#mailBox{height:160px}}
+:where(.short-560) :is(#letters #rsvp h2){display:none}
+:where(.short-560) :is(#rsvp){gap:2px}
+:where(.short-560) :is(.answer :is(input,button)){padding:3px}
+:where(.short-560) :is(#answerState){font-size:13px}
+
+
+#letters #guestbook h2{font-size:clamp(20px,calc(3.3 * var(--page-unit)),27px);line-height:1.15}
+
+:where(.short-730) :is(#rsvp){gap:3px}
+:where(.short-730) :is(#guestbook){padding-top:calc(1.6 * var(--page-unit));font-size:16px}
+:where(.short-730) :is(#guestbook small){display:none}
+:where(.short-730) :is(#letters #guestbook h2){margin:0 auto 6px}
+:where(.short-730) :is(#letterForm,.note){padding:7px 10px}
+:where(.short-730) :is(#message){height:3.2em;margin:3px 0 6px}
+:where(.short-730) :is(#bookState){margin:3px auto}
+:where(.short-730) :is(.mailNav){height:30px;margin:0}
+:where(.short-730) :is(#mailBox){height:calc(29 * var(--page-unit))}
+:where(.short-730) :is(.note p){max-height:calc(15 * var(--page-unit))}
+:where(.short-730) :is(#storageNote){margin:4px auto 0}
+:where(.short-730) :is(.answer button){padding:5px 2px}
+:where(.short-730) :is(#answerState){font-size:13px}
+
+
+:where(.short-480) :is(#rsvp){padding-top:4px}
+:where(.short-480) #letters section.replies::after{display:none}
+:where(.short-480) :is(#mailBox){height:160px}
+
 #privacy,#privacy label{display:flex;align-items:center;gap:4px}
 #privacy{gap:10px;font-size:16px;white-space:nowrap}
 #privacy label{min-height:36px;cursor:pointer}
@@ -75,3 +78,15 @@
   #privacy{gap:6px;font-size:15px}
   .send button{font-size:15px;padding:6px}
 }
+
+#notes{grid-template-columns:minmax(0,1fr);gap:0}
+#notes .note{display:flex;align-items:center;gap:4px;padding:0 6px;height:calc(var(--row-height) - 4px);margin:2px 0;overflow:hidden}
+#notes .readNote{flex:1;display:flex;gap:9px;align-items:center;padding:0;text-align:left;height:100%;font-size:16px}
+#notes .readNote span,#notes .readNote p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+#notes .readNote span{max-width:40%;flex-shrink:0;color:#885746}
+#notes .readNote p{flex:1;min-width:0}
+#notes .note button:not(.readNote){font-size:14px;color:#92584c;height:100%}
+#readLetter{width:min(88vw,390px);padding:26px 22px;border:1px solid #cebea4;background:#fffaf0;color:#374f40;max-height:78svh;overflow-wrap:anywhere}
+#readLetter::backdrop{background:#251c1466}
+#readLetter p{text-align:left;white-space:pre-wrap;line-height:1.7;margin:18px 0}
+#closeLetter{background:#445c49;color:#fffaf0;padding:6px 24px}

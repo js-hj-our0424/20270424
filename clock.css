@@ -2,7 +2,7 @@
 .photo-date>*{flex:none}
 .photo-date #calendar{margin:0 auto}
 #count{
-  width:100%;margin-top:auto;padding:4cqw 0 max(4svh,env(safe-area-inset-bottom));
+  width:100%;margin-top:auto;padding:4cqw 0 max(calc(4 * var(--page-unit)),env(safe-area-inset-bottom));
   background:linear-gradient(transparent,#10171085 52%,#101710a6);
   line-height:1.35;color:#fffaf0;font-size:clamp(17px,5cqw,22px);
 }
