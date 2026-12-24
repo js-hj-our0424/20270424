@@ -1,3 +1,4 @@
+#letters .stack > section{margin-top:12px;box-shadow:0 2px 5px #513a2012}
 #letters section{position:relative;border:0;isolation:isolate}
 #letters section:not(.photo-date){
   display:flex;flex-direction:column;justify-content:center;
@@ -73,7 +74,14 @@
   width:95%;height:calc(4 * var(--line));
   background:repeating-linear-gradient(transparent 0 calc(var(--line) - 1px),#a98d6040 calc(var(--line) - 1px) var(--line));
 }
-.draft.mass .ruled:empty{height:calc(6 * var(--line))}
+#letters section.mass{padding:48px 10%;background:#fffbf1}
+#letters #massTitle{font-size:28px;margin:8px 0 18px}
+#massOrder{width:100%;margin:0;padding:0;text-align:left;list-style:none;counter-reset:rite}
+#massOrder li{counter-increment:rite;position:relative;padding:10px 0 10px 2em;border-top:1px solid #c5ad804d;line-height:1.4}
+#massOrder li::before{content:counter(rite,decimal-leading-zero);position:absolute;left:0;color:#97674b;font-size:18px}
+#massOrder h3{margin:0;font-size:20px;font-weight:400;color:#374d3b}
+#massOrder p,.massGuide{font-size:clamp(16px,4.4vw,19px);color:#625448;margin:3px 0 0}
+.massGuide{border-top:1px solid #c5ad804d;width:100%;padding-top:16px;font-size:clamp(15px,4vw,17px);line-height:1.6;text-wrap:balance}
 .draft.gifts{--sheet:#fff5ea}
 
 #letters section.closing{--sheet:#faf4e8;padding:clamp(52px,calc(8 * var(--page-unit)),86px) 8%;min-height:calc(94 * var(--page-unit));container-type:inline-size}

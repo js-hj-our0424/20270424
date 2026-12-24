@@ -1,9 +1,19 @@
 <!doctype html>
 <html lang="ko">
 <meta charset="utf-8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="오정석 ♥ 정혜정, 저희 결혼합니다">
+<meta property="og:description" content="2027년 4월 24일 토요일 오후 1시 · 인천가톨릭대학교 성 김대건 성당 대성전">
+<meta property="og:image" content="https://js-hj-our0424.github.io/20270424/wedding-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="오정석과 정혜정의 폴라로이드 웨딩 사진과 결혼 날짜 2027년 4월 24일">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://js-hj-our0424.github.io/20270424/wedding-preview.jpg">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel='preload' href='invitation-text.woff?v=4' as='font' type='font/woff' crossorigin fetchpriority='high'>
+<link rel='preload' href='invitation-text.woff?v=7' as='font' type='font/woff' crossorigin fetchpriority='high'>
 <script>
 (() => {
   // Keep the invitation's dimensions independent of mobile browser chrome.
@@ -22,10 +32,10 @@
   window.addEventListener('resize', sizePage, {passive:true});
 })();
 </script>
-<title>결혼합니다</title>
+<title>오정석 ♥ 정혜정, 저희 결혼합니다</title>
 <style>
 /* 네이버·네이버문화재단 제공 나눔손글씨 성실체 https://hangeul.naver.com/font/clova */
-@font-face{font-family:InvitationText;src:url('invitation-text.woff?v=4') format('woff');font-display:block}
+@font-face{font-family:InvitationText;src:url('invitation-text.woff?v=7') format('woff');font-display:block}
 @font-face{font-family:NanumSeongSirCe;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;src:url("NanumSeongSirCe.woff") format("woff");font-display:block}
 :root{--page-unit:1vh;-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:only light;font-family:InvitationText,"AppleMyungjo",Batang,serif}
 button,input,textarea,select{font-family:inherit}
@@ -102,7 +112,7 @@ html.preparing{overflow:hidden}
     image.src=src;
     return image.decode();
   }
-  const jobs=['paper.svg','wax.svg','grain.svg','songdo-sanctuary.jpg'].map(preload);
+  const jobs=['paper.svg','spring-mailbox-watercolor.png','spring-petal.svg','wax.svg','grain.svg','songdo-sanctuary.jpg'].map(preload);
   if(document.fonts){
     jobs.push(document.fonts.load('20px InvitationText','정석 혜정'));
     jobs.push(document.fonts.load('18px NanumSeongSirCe','한글'));
@@ -128,10 +138,16 @@ html.preparing{overflow:hidden}
 </script>
 <link rel="stylesheet" href="calendar.css?v=4"><link rel="stylesheet" href="clock.css?v=6">
 
-<link rel="stylesheet" href="envelope.css?v=26">
-<link rel="stylesheet" href="letters.css?v=19"><link rel="stylesheet" href="gallery.css?v=2"><link rel="stylesheet" href="replies.css?v=4"><link rel="stylesheet" href="photo-gift.css"><main>
+<link rel="stylesheet" href="envelope.css?v=31">
+<link rel="stylesheet" href="letters.css?v=21"><link rel="stylesheet" href="gallery.css?v=2"><link rel="stylesheet" href="replies.css?v=4"><link rel="stylesheet" href="photo-gift.css"><main>
 <div id="letters"><div class="stack"><div id="intro">
- <div class="stage"><div class="mail-frame">
+ <div class="stage">
+  <div class="spring" aria-hidden="true">
+    
+    
+  </div>
+  <p class="openHint">천천히 내려 편지를 열어주세요<svg viewBox="0 0 20 25" aria-hidden="true"><path d="M10 2Q9 13 10 22M3 15L10 22L17 15"/></svg></p>
+  <div class="mail-frame">
   <div class="back stock"></div>
   <div class="portrait">
    <div class="print photo-slot">
@@ -215,24 +231,19 @@ html.preparing{overflow:hidden}
 <section class="photoGift" aria-labelledby="photoGiftTitle">
   <small>FROM YOUR CAMERA</small>
   <h2 id="photoGiftTitle">여러분의 눈에 담긴 오늘</h2>
-  <p>저희가 미처 보지 못한 순간들을<br>사진으로 선물해 주세요.</p>
+  <p>저희가 미처 보지 못한 순간들을<br>사진과 영상으로 선물해 주세요.</p>
   <div class="photoEnvelope" aria-hidden="true"><span>♡</span></div>
-  <input type="file" id="giftFiles" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple hidden>
+  <input type="file" id="giftFiles" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm,.mp4,.m4v,.mov,.webm" multiple hidden>
   <button type="button" id="pickPhotos">사진 고르기</button>
-  <p class="giftHint">한 번에 10장 · 한 장당 최대 15MB<br>원본 사진은 두 사람의 비공개 텔레그램 그룹에 전달돼요.</p>
+  <p class="giftHint">한 번에 최대 10장</p>
   <div id="photoSelection" hidden>
     <label>보내는 분 <input id="photoSender" maxlength="30" placeholder="이름 (선택)"></label>
-    <p class="giftHint">원본에 촬영 위치와 시간이 포함될 수 있어요.</p>
+
     <button type="button" id="sendPhotos">두 사람에게 보내기</button>
     <button type="button" id="clearPhotos">취소</button>
     <progress id="photoProgress" aria-label="사진 전송률" max="1" value="0" hidden></progress>
   </div>
   <p id="photoResult" role="status"></p>
-</section>
-<section class="draft mass" aria-labelledby="massTitle">
-  <small>NUPTIAL MASS</small>
-  <h2 id="massTitle">혼배미사 순서</h2>
-  <div id="massOrder" class="ruled"></div>
 </section>
 <section class="replies" aria-label="참석 여부와 방명록">
   <div id="rsvp">
@@ -268,6 +279,19 @@ html.preparing{overflow:hidden}
     <dialog id="readLetter" aria-label="받은 편지"><strong></strong><p></p><button id="closeLetter">닫기</button></dialog><div id="mailBox"><div id="notes"></div></div>
     <p id="storageNote" hidden>미리보기 · 이 브라우저에만 저장돼요.</p>
   </div>
+</section>
+<section class="mass" aria-labelledby="massTitle">
+  <small>NUPTIAL MASS</small>
+  <h2 id="massTitle">혼배미사 순서</h2>
+  <ol id="massOrder">
+    <li><h3>시작 예식</h3><p>입당 · 성호경과 인사 · 대영광송 · 본기도</p></li>
+    <li><h3>말씀 전례</h3><p>독서 · 화답송 · 복음 환호송 · 복음 · 강론</p></li>
+    <li><h3>혼인 예식</h3><p>혼인 전 질문 · 혼인 합의와 확인<br>반지 축복과 교환 · 보편 지향 기도</p></li>
+    <li><h3>성찬 전례</h3><p>예물 준비 · 예물 기도 · 감사 기도</p></li>
+    <li><h3>영성체 예식</h3><p>주님의 기도 · 혼인 강복 · 평화 예식<br>빵 나눔 · 영성체 · 영성체 후 기도</p></li>
+    <li><h3>마침 예식</h3><p>강복 · 파견 · 신랑 신부 퇴장</p></li>
+  </ol>
+  <p class="massGuide">미사가 처음이신 분은 해설자의 안내에 따라<br>편안한 마음으로 함께해 주세요.<br>성체를 모시지 않는 분은 자리에 머물러 주세요.</p>
 </section>
 <section class="draft gifts" aria-labelledby="giftsTitle">
   <small>WITH LOVE</small>
@@ -398,7 +422,7 @@ el('copy').onclick=async()=>{
   }
 };
 </script>
-<script src="envelope.js?v=22"></script><script src="celebration.js?v=6"></script><script src="gallery.js"></script><script src="handwriting.js?v=12"></script><script src="clock.js?v=4"></script><script src="venue-map.js?v=5"></script><script src="replies.js?v=9"></script></html>
+<script src="envelope.js?v=25"></script><script src="celebration.js?v=6"></script><script src="gallery.js"></script><script src="handwriting.js?v=12"></script><script src="clock.js?v=4"></script><script src="venue-map.js?v=5"></script><script src="replies.js?v=10"></script></html>
 
 
 

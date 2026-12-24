@@ -14,7 +14,7 @@
   width:var(--closed-width);height:calc(var(--closed-width) / 1.38);
   transform:translateY(var(--drop));
   border-radius:9px;
-  box-shadow:0 10px 28px #563b2329,0 1px 3px #563b2326;
+  box-shadow:0 16px 32px #46291242,0 3px 7px #44271026;
 }
 .mail-frame .portrait{
   inset:0 auto auto 50%;width:100cqw;height:100cqh;
@@ -95,3 +95,38 @@
 .baptism{font-size:.83em;letter-spacing:.02em;white-space:nowrap}
 .pocket .baptism{color:#90694e}
 .families .baptism{color:#e1c79e}
+
+/* The opening scene sits behind the moving envelope. */
+.spring{position:absolute;inset:0;pointer-events:none;opacity:var(--spring,1);isolation:isolate;
+  background:#fffaf1;overflow:hidden}
+.spring::before{content:"";position:absolute;inset:0;
+  background:url(spring-mailbox-watercolor.png) center/cover no-repeat;opacity:.46}
+.spring::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(transparent 72%,#fffaf188);pointer-events:none}
+.petal{z-index:1;opacity:.84}
+.petal{position:absolute;top:-32px;left:var(--x);width:var(--size);aspect-ratio:22/27;
+  animation:petalFall var(--duration) linear var(--delay) infinite}
+.petal::before{content:"";display:block;height:100%;background:url(spring-petal.svg) center/contain no-repeat;
+  filter:drop-shadow(1px 3px 2px #a5685726);animation:petalTurn 4.7s ease-in-out var(--delay) infinite alternate}
+@keyframes petalFall{to{transform:translateY(calc(100cqh + 72px))}}
+@keyframes petalTurn{
+  0%{transform:translateX(-9cqw) rotate(-40deg) rotateY(20deg)}
+  55%{transform:translateX(1cqw) rotate(80deg) rotateY(65deg)}
+  100%{transform:translateX(7cqw) rotate(195deg) rotateY(-20deg)}
+}
+.openHint{position:absolute;bottom:5cqh;left:0;width:100%;margin:0;pointer-events:none;
+  color:#593a29;-webkit-text-fill-color:#593a29;text-shadow:0 1px 4px #fffaf1;font-size:clamp(16px,4.6cqw,20px);
+  line-height:1.35;opacity:var(--hint,1);letter-spacing:.025em}
+.openHint svg{width:18px;margin:9px auto 0;fill:none;stroke:currentColor;stroke-width:1.5;
+  stroke-linecap:round;stroke-linejoin:round;animation:hintFloat 1.9s ease-in-out infinite}
+@keyframes hintFloat{50%{transform:translateY(6px)}}
+@container (min-aspect-ratio: 4/5){
+  .openHint{bottom:3cqh}
+  .mail-frame{--closed-width:min(94cqw,90cqh)}
+}
+@container (max-height:400px){.openHint svg{margin-top:0;width:12px}}
+.stage[data-open] .spring,.stage[data-open] .openHint{visibility:hidden}
+.stage[data-open] .spring::after,.stage[data-open] .petal,.stage[data-open] .petal::before,.stage[data-open] .openHint svg{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.spring,.openHint{display:none}}
+.petal:nth-child(even)::before{animation-direction:alternate-reverse;animation-duration:3.9s}
+.stage[data-open] .spring{display:none}

@@ -1,6 +1,17 @@
 (() => {
   const intro = document.getElementById('intro');
   const stage = intro.querySelector('.stage');
+  const spring=stage.querySelector('.spring');
+  for(let i=0;i<27;i++){
+    const petal=document.createElement('span');
+    petal.className='petal';
+    const duration=12+(i*13%19)*.46;
+    petal.style.setProperty('--x',(4+(i*37%93))+'%');
+    petal.style.setProperty('--size',(10+(i*7%13))+'px');
+    petal.style.setProperty('--duration',duration+'s');
+    petal.style.setProperty('--delay',(-duration*((i*17%27)/27))+'s');
+    spring.append(petal);
+  }
   const details = {
     groomParents:wedding.groomParents, brideParents:wedding.brideParents,
     son:wedding.groom, daughter:wedding.bride
@@ -37,8 +48,8 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let previous, pending=false;
   function render(p){
-    const rect = frame.getBoundingClientRect();
-    const height = stage.clientHeight;
+    const height=stage.clientHeight;
+    const rect=frame.getBoundingClientRect();
     const gap = (height-rect.height)/2;
     // Lift one edge before releasing the seal from the flap.
     const peel = ease(p/.105);
@@ -65,6 +76,8 @@
     const offset = top-gap-drop;
     const crop = Math.max(0,height-(rect.height-offset)/zoom);
     const style = stage.style;
+    style.setProperty('--hint',1-ease(p/.16));
+    style.setProperty('--spring',1-ease((p-.35)/.41));
     frame.classList.toggle('unsealed',angle>=90);
     style.setProperty('--turn',angle+'deg');
     style.setProperty('--fade',1-ease((p-.27)/.25));
@@ -72,7 +85,7 @@
     style.setProperty('--offset',offset+'px');
     style.setProperty('--zoom',zoom);
     style.setProperty('--crop',crop+'px');
-    const open = p >= .76;
+    const open = p >= .72;
     if(open !== stage.hasAttribute('data-open')){
       stage.toggleAttribute('data-open',open);
       stage.dispatchEvent(new Event('coverchange'));

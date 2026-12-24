@@ -28,7 +28,7 @@
       return setCalendarTurn(false);
     }
     opening = height * 1.15;
-    step = height * .87;
+    step = height * .65;
     book.style.setProperty('--travel',Math.ceil(opening+step*(sheets.length-1))+'px');
     sheets.forEach((sheet,i) => sheet.style.zIndex = 2*(sheets.length-i));
     paint();
@@ -38,7 +38,7 @@
     if(!step) return;
     const progress = Math.max(0,(-book.getBoundingClientRect().top-opening) / step);
     const index = Math.min(Math.floor(progress),sheets.length-1);
-    const t = index===sheets.length-1 ? 0 : Math.min(1,Math.max(0,(progress-index-.1)/.88));
+    const t = index===sheets.length-1 ? 0 : Math.min(1,Math.max(0,(progress-index-.015)/.97));
     if((index === 0 && t === 1) || (index === 1 && t === 0)) setCalendarTurn(false);
     else if(index > 1 || (index === 1 && t === 1) || (index === 0 && t === 0)) setCalendarTurn(true);
 
@@ -82,7 +82,7 @@
     if(pos <= 0 || pos >= sheets.length-1) return;
     const nearest = Math.round(pos);
     const distance = pos-nearest;
-    const rest = Math.abs(distance) >= .12 && Math.sign(distance)===direction
+    const rest = Math.abs(distance)*step >= 18 && Math.sign(distance)===direction
       ? nearest+direction : nearest;
     if(Math.abs(pos-rest)<.008) return;
     window.scrollTo({top:book.offsetTop+opening+rest*step,behavior:'smooth'});
@@ -90,7 +90,7 @@
   let touching = false, direction = 0, previousY = window.scrollY;
   function queueSettle(){
     clearTimeout(settleTimer);
-    if(!touching && step) settleTimer = setTimeout(settle,190);
+    if(!touching && step) settleTimer = setTimeout(settle,85);
   }
   stack.addEventListener('touchstart',()=>{touching=true;clearTimeout(settleTimer)},{passive:true});
   function release(){touching=false;queueSettle()}

@@ -43,24 +43,27 @@
             render(snap.docs.map(d=>({id:d.id,...d.data(),createdAt:d.data().createdAt.toMillis()})));
         },()=>{state.textContent='편지를 불러오지 못했어요. 새로고침해 주세요.'});
       },
-      async uploadPhoto(file,sender,report){
+      async uploadPart(item,sender,report){
+        const {file,id,part,receipt}=item;
         const token=await login.currentUser.getIdToken();
-        await new Promise((resolve,reject)=>{
+        return new Promise((resolve,reject)=>{
           const xhr=new XMLHttpRequest();
           xhr.open('POST','https://jshj-wedding-photo.stuffy326.workers.dev/photo');
           xhr.setRequestHeader('Authorization','Bearer '+token);
           xhr.setRequestHeader('X-Sender',encodeURIComponent(sender));
           xhr.setRequestHeader('X-Filename',encodeURIComponent(file.name));
-          xhr.timeout=120000;
+          xhr.setRequestHeader('X-Transfer',[id,part,file.size].join(':'));
+          if(receipt)xhr.setRequestHeader('X-Receipt',receipt);
+          xhr.timeout=600000;
           xhr.responseType='json';
           xhr.upload.onprogress=e=>{if(e.lengthComputable)report(.95*e.loaded/e.total)};
           xhr.onerror=xhr.ontimeout=()=>reject(new Error('network'));
           xhr.onload=()=>{
             if(xhr.status!==200 || xhr.response?.ok!==true)return reject(new Error(String(xhr.status)));
             report(1);
-            resolve();
+            resolve(xhr.response.receipt);
           };
-          xhr.send(file);
+          xhr.send(file.slice(part*partSize,(part+1)*partSize,'application/octet-stream'));
         });
       },
       attend(name,side){return f.setDoc(f.doc(store,'attendance',uid),{name,side,createdAt:f.serverTimestamp()})},
@@ -88,7 +91,8 @@
   const files=get('giftFiles'), pick=get('pickPhotos'), send=get('sendPhotos');
   const sender=get('photoSender'), clear=get('clearPhotos'), selection=get('photoSelection');
   const result=get('photoResult'), progress=get('photoProgress');
-  const types={jpg:'jpeg',jpeg:'jpeg',png:'png',webp:'webp',heic:'heic',heif:'heif'};
+  const partSize=50000000;
+  const supported=/\.(jpe?g|png|webp|heic|heif|mp4|mov|m4v|webm)$/i;
   let queue=[], busy=false;
   function resetPhotos(){
     queue=[];
@@ -101,59 +105,73 @@
   clear.onclick=resetPhotos;
   files.onchange=()=>{
     const selected=Array.from(files.files);
-    resetPhotos();
+    // Keep the File references alive for all later slices.
     if(!selected.length)return;
+    queue=[];
+    selection.hidden=true;
     if(selected.length>10){
-      result.textContent='한 번에 10장까지 선택해 주세요.';
+      result.textContent='한 번에 최대 10장까지 선택해 주세요.';
       return;
     }
     for(const file of selected){
-      const ext=file.name.split('.').pop().toLowerCase();
-      if(!Object.hasOwn(types,ext) || (file.type && file.type!=='image/'+types[ext] && file.type!=='application/octet-stream')){
-        result.textContent='JPG, PNG, WebP, HEIC, HEIF 사진만 선택해 주세요.';
-        return;
-      }
-      if(!file.size || file.size>15000000){
-        result.textContent='빈 파일이나 15MB가 넘는 사진은 제외해 주세요.';
+      if(!file.size || !supported.test(file.name)){
+        result.textContent='빈 파일을 제외하고 JPG, PNG, WebP, HEIC, HEIF, MP4, MOV, M4V, WebM 중에서 선택해 주세요.';
         return;
       }
     }
-    queue=selected;
+    queue=selected.map(file=>({file,id:crypto.randomUUID(),part:0,receipt:null}));
     if(!sender.value) sender.value=attendee.value;
     selection.hidden=false;
     send.textContent=preview?'전송 미리보기':'두 사람에게 보내기';
-    result.textContent=queue.length+'장을 선택했어요.'+(preview?' 미리보기에서는 실제로 전송되지 않아요.':'');
+    result.textContent=queue.length+'개를 선택했어요.'+(preview?' 미리보기에서는 실제로 전송되지 않아요.':'');
   };
   send.onclick=async()=>{
     if(!queue.length||busy)return;
     busy=true;
     pick.disabled=send.disabled=clear.disabled=sender.disabled=true;
     progress.hidden=false;
-    progress.value=0;
     const count=queue.length;
     const label=sender.value.trim();
-    result.textContent='사진을 준비하고 있어요.';
+    const total=queue.reduce((bytes,item)=>bytes+item.file.size,0);
+    let completed=0;
+    progress.value=queue[0].part*partSize/total;
+    result.textContent='전송을 준비하고 있어요.';
     try{
       const api=preview?null:await connect();
       while(queue.length){
-        const file=queue[0],sent=count-queue.length;
-        result.textContent=(sent+1)+' / '+count+(preview?'장 미리보기':'장 보내는 중…');
-        const report=fraction=>{progress.value=(sent+fraction)/count};
-        if(preview){
-          await new Promise(resolve=>setTimeout(resolve,300));
+        const item=queue[0],file=item.file;
+        const parts=Math.ceil(file.size/partSize);
+        let waits=0;
+        while(item.part<parts){
+          const offset=item.part*partSize;
+          const length=Math.min(partSize,file.size-offset);
+          const report=fraction=>{progress.value=(completed+offset+length*fraction)/total};
+          result.textContent=(count-queue.length+1)+' / '+count+(parts>1?' · '+(item.part+1)+' / '+parts+'조각':'')+(preview?' 미리보기':' 보내는 중…');
+          if(preview){
+            await new Promise(resolve=>setTimeout(resolve,300));
+          }else{
+            try{
+              item.receipt=await api.uploadPart(item,label,report);
+            }catch(error){
+              if(error.message!=='429' || ++waits>3)throw error;
+              result.textContent='전송 대기 중 · 1분 뒤 자동으로 이어서 보내요.';
+              await new Promise(resolve=>setTimeout(resolve,61000));
+              continue;
+            }
+          }
           report(1);
-        }else{
-
-          await api.uploadPhoto(file,label,report);
+          item.part++;
+          waits=0;
         }
+        completed+=file.size;
         queue.shift();
       }
       resetPhotos();
-      result.textContent=preview?'미리보기 완료 · 사진은 전송되지 않았어요.':count+'장의 소중한 순간을 선물해 주셔서 감사합니다.';
+      result.textContent=preview?'미리보기 완료 · 파일은 전송되지 않았어요.':'소중한 순간을 선물해 주셔서 감사합니다.';
     }catch(error){
       progress.hidden=true;
-      send.textContent='남은 사진 다시 보내기';
-      result.textContent=error.message==='429'?'요청이 많아요. 1분 뒤 남은 사진을 다시 보내 주세요.':(count-queue.length)+'장 완료 · 남은 '+queue.length+'장의 전송을 확인하지 못했어요.';
+      send.textContent='이어서 보내기';
+      result.textContent=error.message==='415'?'지원하지 않는 파일 형식이에요.': '전송이 중단됐어요. 이 화면에서 이어서 보낼 수 있어요.';
     }finally{
       busy=false;
       pick.disabled=send.disabled=clear.disabled=sender.disabled=false;
