@@ -1,4 +1,4 @@
-﻿.photo-date{
+.photo-date{
   container-type:inline-size;
   position:relative;
   padding:0;
@@ -6,7 +6,7 @@
   border:0;
   color:#fffbef;
   background:
-    linear-gradient(180deg,#09170f75,#07150c80 40%,transparent 64%),
+    linear-gradient(180deg,#20191591,#261e1a85 38%,#fff6ea18 50%,#fff6ea14 65%,#211b198c 90%),
     var(--photo,linear-gradient(160deg,#536744,#233e31 54%,#82905f 75%,#c7b98a)) center center/cover no-repeat;
   text-shadow:0 1px 4px #101e15a6;
 }
@@ -42,13 +42,9 @@
 }
 .chosen .arrow{left:56%;top:53%;stroke-width:1.5}
 #signature{
-  width:34cqw;
+  width:max-content;white-space:nowrap;font-size:5.4cqw;line-height:1.3;
   margin:3.6cqw 29cqw 0 auto;
   transform:rotate(-5deg);
   transform-origin:right center;
 }
-#signature svg{
-  fill:none;stroke:currentColor;stroke-width:2.3;
-  stroke-linejoin:round;stroke-linecap:round;
-  filter:drop-shadow(0 1px 2px #11251388);
-}
+

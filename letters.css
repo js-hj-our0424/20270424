@@ -18,18 +18,21 @@
 #venue{white-space:pre-line;line-height:1.55}
 
 #letters h2:not(#month){margin:24px auto 12px}
-#letters small{letter-spacing:.34em}
+#letters h2:not(#month){font-family:InvitationText,sans-serif;font-weight:700;color:#194632;letter-spacing:.025em;text-wrap:balance}
 #letters .photo-date{width:100%;aspect-ratio:auto;min-height:calc(100 * var(--page-unit))}
+#letters{--location-size:clamp(15px,min(4.55vw,calc(2.28 * var(--page-unit))),20px)}
+.short-715 #letters{--location-size:15px}
 #letters section.location{
-  background:transparent;box-shadow:none;padding:clamp(30px,calc(6 * var(--page-unit)),64px) 5.5%;
-  font-size:clamp(15px,min(4.55vw,calc(2.28 * var(--page-unit))),20px);line-height:1.37;
+  --sheet:#fffaf0;color:#304936;padding:clamp(30px,calc(6 * var(--page-unit)),64px) 30px;
+  font-size:var(--location-size);line-height:1.37;
 }
-#letters .location::before,#letters .location::after{display:none}
-.location small{color:#647858;font-size:.86em}
+
+#letters :is(#directions,#galleryTitle){letter-spacing:.1em}
 #letters #directions{font-size:1.54em;line-height:1.25;margin:4px 0 calc(2 * var(--page-unit))}
 .location p{margin:0}
-.location #venue{font-size:1.07em;line-height:1.28;text-wrap:balance}
-.location #address{margin-top:.55em;color:#526054}
+.location #venue{font-size:clamp(14px,4vw,18px);line-height:1.55;text-wrap:balance;color:#593e30}
+.location #address{margin-top:.48em}
+.location #address,.transit p,.photoGift .giftIntro,#photoSelection label{color:#756357;font-size:calc(.85 * var(--location-size));line-height:1.45;text-wrap:balance}
 .map-area{position:relative;width:100%;height:clamp(114px,calc(24 * var(--page-unit)),245px);flex:0 1 auto;min-height:90px;margin:calc(1.4 * var(--page-unit)) 0}
 #venueMap,#mapPreview{position:absolute;inset:0;border-radius:8px;overflow:hidden}
 #mapPreview{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#486346;text-decoration:none;background:#7280630b;border:1px solid #697f5d40}
@@ -38,32 +41,20 @@
 .travel-actions{display:flex;gap:10px;position:relative}
 .travel-actions :is(#map,#copy){
   font-size:1em;display:inline-flex;align-items:center;gap:7px;padding:7px 14px;
-  background:transparent;color:#3c573e;border:1px solid #71886680;border-radius:5px;margin:0
+  background:#36583f;color:#fff;border:1px solid #36583f;border-radius:5px;margin:0
 }
 .travel-actions svg,.transit svg{width:1.12em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
 #status:not(:empty){position:absolute;bottom:115%;left:50%;transform:translateX(-50%);background:#304936;color:white;padding:5px 12px;border-radius:5px;width:max-content;max-width:80vw;font-size:16px}
 #status:empty{display:none}
 .transit{width:100%;text-align:left;display:grid;gap:calc(1.8 * var(--page-unit));margin-top:calc(2.9 * var(--page-unit))}
 .transit h3{font-size:1.1em;display:flex;gap:8px;align-items:center;color:#436345;margin:0 0 .2em;font-weight:400}
-.transit p{color:#42483f}
+
 :where(.short-715) :is(#letters section.location){padding:10px 5%;font-size:15px}
 :where(.short-715) :is(#letters #directions){margin:0 0 6px}
 :where(.short-715) :is(.map-area){margin:6px 0;height:calc(19 * var(--page-unit))}
 :where(.short-715) :is(.transit){margin-top:12px;gap:8px}
 
 
-/* Local preview photo from https://ohandrew.tistory.com/7075425 */
-#letters section.location{
-  background:#fffaf1;
-  color:#304936;
-}
-#letters section.location::before{
-  display:block;
-  background:url("songdo-sanctuary.jpg") 52% 50%/cover no-repeat;
-  opacity:.16;
-  mix-blend-mode:normal;
-  pointer-events:none;
-}
 #venueMap{width:100%;height:100%}
 
 /* Empty stationery until the couple supplies each section. */
@@ -81,13 +72,18 @@
 #massOrder li::before{content:counter(rite,decimal-leading-zero);position:absolute;left:0;color:#97674b;font-size:18px}
 #massOrder h3{margin:0;font-size:20px;font-weight:400;color:#374d3b}
 #massOrder p,.massGuide{font-size:clamp(16px,4.4vw,19px);color:#625448;margin:3px 0 0}
-.massGuide{border-top:1px solid #c5ad804d;width:100%;padding-top:16px;font-size:clamp(15px,4vw,17px);line-height:1.6;text-wrap:balance}
+.massGuide{font-family:var(--pen);border-top:1px solid #c5ad804d;width:100%;padding-top:16px;font-size:clamp(14px,3.85vw,17px);line-height:1.32;text-wrap:balance}
 .draft.gifts{--sheet:#fff5ea}
 
 #letters section.closing{--sheet:#faf4e8;padding:clamp(52px,calc(8 * var(--page-unit)),86px) 8%;min-height:calc(94 * var(--page-unit));container-type:inline-size}
-#letters #closingTitle{font-size:clamp(23px,7cqw,31px);margin:5cqw 0 7cqw;color:#4b533f}
+#letters section #closingTitle{font-family:var(--pen);font-size:clamp(23px,7cqw,31px);margin:5cqw 0 7cqw;}
 #closingMessage{width:100%;font-size:clamp(16px,5.3cqw,21px);line-height:1.8;color:#494839;text-wrap:balance}
 #closingMessage p{margin:0 0 5cqw}
 #farewell{position:relative;width:max-content;margin:9cqw 6% 0 auto;padding-right:2.8em;text-align:right}
 #farewell>span{display:block;white-space:nowrap}
 #farewell svg{position:absolute;right:0;bottom:0;width:2.5em;fill:none;stroke:#bd6354;stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round}
+.family-card small{font-family:InvitationText,sans-serif;font-weight:700;color:#b8d6bc}
+
+
+#guestbook{font-size:clamp(18px,5vw,21px)}
+#guestbook :is(#bookState,#storageNote,.mailNav){font-size:17px}

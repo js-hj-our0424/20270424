@@ -8,13 +8,13 @@
 .replies :focus-visible{outline:2px solid #a4754d;outline-offset:1px}
 .replies p{margin:0}
 #rsvp,#guestbook{width:100%}
-#rsvp{height:min(calc(19.9 * var(--page-unit)),160px);padding-top:14px;margin:0;display:grid;align-content:center;gap:min(calc(.7 * var(--page-unit)),6px);border-bottom:1px dashed #bda67c}
+#rsvp{grid-template-columns:minmax(0,1fr);height:min(calc(19.9 * var(--page-unit)),160px);padding-top:14px;margin:0;display:grid;align-content:center;gap:min(calc(.7 * var(--page-unit)),6px);border-bottom:1px dashed #bda67c}
 #letters #rsvp h2{font-size:clamp(20px,calc(3.3 * var(--page-unit)),27px);margin:0;line-height:1.15}
 .answer,.from,.send,.mailNav,.note header{display:flex;align-items:center;gap:7px}
 .answer input,.from input{flex:1}
 .answer input{background:#ffffff90;border:1px solid #cebea4;padding:5px 8px;border-radius:6px}
 .answer button,.send button{background:#445c49;color:#fffaf1}
-.answer button{width:23%}
+.answer button{width:23%;padding-inline:3px}
 .answer button:last-child{background:#995e52}
 .answer button[aria-pressed=true]::before{content:'✓ '}
 #answerState,#bookState,#storageNote,.send span{font-size:clamp(14px,3.9vw,16px);color:#735846;line-height:1.15}
@@ -28,7 +28,7 @@
 .send{justify-content:space-between}
 #bookState{min-height:1.2em;margin:6px auto}
 .mailNav{height:36px;margin-bottom:5px;font-size:16px}
-.mailNav span{margin-right:auto}
+.mailNav{justify-content:flex-end}
 .mailNav button{padding:5px 6px}
 #mailBox{height:clamp(190px,calc(32 * var(--page-unit)),330px);overflow:hidden}
 #notes{display:grid;gap:10px}
@@ -38,7 +38,7 @@
 .note button{white-space:nowrap;padding:2px 4px}
 .note p{white-space:pre-wrap;line-height:1.5;max-height:clamp(90px,calc(17 * var(--page-unit)),195px);overflow:auto;margin-top:6px}
 #storageNote{margin-top:8px}
-:where(.short-560) :is(#letters #rsvp h2){display:none}
+:where(.short-560) :is(#rsvp){min-height:108px}
 :where(.short-560) :is(#rsvp){gap:2px}
 :where(.short-560) :is(.answer :is(input,button)){padding:3px}
 :where(.short-560) :is(#answerState){font-size:13px}
@@ -90,3 +90,5 @@
 #readLetter::backdrop{background:#251c1466}
 #readLetter p{text-align:left;white-space:pre-wrap;line-height:1.7;margin:18px 0}
 #closeLetter{background:#445c49;color:#fffaf0;padding:6px 24px}
+
+@media(max-width:360px){#letterForm{padding-inline:9px}.send{gap:3px}.send button{padding-inline:5px;font-size:14px}}

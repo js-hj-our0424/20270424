@@ -109,10 +109,6 @@
     if(!selected.length)return;
     queue=[];
     selection.hidden=true;
-    if(selected.length>10){
-      result.textContent='한 번에 최대 10장까지 선택해 주세요.';
-      return;
-    }
     for(const file of selected){
       if(!file.size || !supported.test(file.name)){
         result.textContent='빈 파일을 제외하고 JPG, PNG, WebP, HEIC, HEIF, MP4, MOV, M4V, WebM 중에서 선택해 주세요.';
@@ -311,7 +307,7 @@
   function render(items){
     entries=items;
     first=0;
-    get('total').textContent='받은 편지  '+items.length+'통';
+    
     paint();
   }
   function schedule(){

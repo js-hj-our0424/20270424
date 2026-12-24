@@ -3,12 +3,18 @@
 .photoGift p{margin:9px 0}
 .photoGift .giftHint,#photoResult{font-size:15px;color:#705848;line-height:1.5}
 .photoEnvelope{position:relative;margin:39px 0 20px;width:89px;height:52px;background:#dfc5a1;transform:rotate(-5deg);box-shadow:0 4px 8px #6d482022}
-.photoEnvelope span{position:absolute;inset:-23px 11px 8px;border:5px solid #fffef7;background:#dbe1ce;color:#a85446;transform:rotate(12deg);font:25px/1.35 serif}
+.photoEnvelope span{position:absolute;inset:-23px 11px 8px;border:5px solid #fffef7;background:#dbe1ce;color:#a85446;transform:rotate(12deg);font:25px/1.35 InvitationText,sans-serif}
 .photoEnvelope:after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#f9ead0 49%,#eed9b9 50%);clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
 .photoGift button,.photoGift input{font:inherit;padding:7px 14px;border:1px solid #c2b294;border-radius:5px;background:#fffaf2;color:#43513f;cursor:pointer}
 #pickPhotos,#sendPhotos{background:#445c49;color:#fffaf1;border-color:#445c49}
-#photoSender{width:55%;cursor:text;font-family:NanumSeongSirCe,InvitationText,serif}
-#photoSelection{width:100%;margin-top:9px}
+#photoSelection{width:100%;max-width:360px;margin-top:9px;--field-size:clamp(16px,4.3vw,18px);font-size:var(--field-size)}
+#photoSelection:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 8px;align-items:center}
+#photoSelection label{grid-column:1/-1;display:flex;align-items:center;gap:10px;white-space:nowrap}
+#photoSender{font-size:var(--field-size);color:#43513f;flex:1;min-width:0;cursor:text}
+#photoSelection :is(input,button){height:46px;line-height:1.3;padding:0 10px}
+#clearPhotos{min-width:4.5em}
+#photoSelection #photoProgress{grid-column:1/-1;width:100%;margin:0}
+
 .photoGift button:disabled{opacity:.55}
 #photoProgress{margin:15px auto 0;accent-color:#48664a;width:90%;height:7px}
 #photoResult{min-height:1.5em;overflow-wrap:anywhere}

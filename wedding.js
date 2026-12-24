@@ -1,12 +1,12 @@
-﻿// 날짜와 시간은 한국 시간 기준입니다.
+// 날짜와 시간은 한국 시간 기준입니다.
 const wedding = {
   // wwwroot 기준 사진 경로를 순서대로 최대 16개 입력합니다.
   gallery: [
     // 'photos/01.jpg', 'photos/02.jpg',
   ],
   naverMapClientId: 'w463s7a66p', // 네이버 클라우드 Maps의 공개 Client ID
-  coverPhoto: '', // 봉투 안에 넣을 세로 사진
-  calendarPhoto: '', // 사진을 wwwroot에 넣고 파일명을 입력하세요.
+  coverPhoto: 'sunset.jpg', // 봉투 안에 넣을 세로 사진
+  calendarPhoto: 'april.jpg', // 사진을 wwwroot에 넣고 파일명을 입력하세요.
   groom: '오정석',
   groomBaptism: '프란치스코',
   groomParents: '오삼룡 · 박인선',
