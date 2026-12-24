@@ -25,6 +25,13 @@
 .unsealed .flap{--paper:linear-gradient(#e6d4bc,#fbefdd)}
 .mail-frame>div,.stock{position:absolute;inset:0}
 .stock{background:var(--paper)}
+/* Keep the ivory base in an image layer for browsers that recolor CSS gradients. */
+.mail-frame .stock{background:url("paper.svg") center/100% 100% no-repeat}
+.mail-frame .back,.unsealed .flap{filter:brightness(.92)}
+.mail-frame .sides{filter:brightness(.965)}
+.mail-frame .face{filter:drop-shadow(0 -1px 2px #66401b44)}
+.pocket h1{-webkit-text-fill-color:#775845}
+.pocket i{-webkit-text-fill-color:#be6447}
 .stock::after{content:"";position:absolute;inset:0;background:url(grain.svg);mix-blend-mode:multiply;opacity:.21}
 .back{--paper:linear-gradient(#e6d4bc,#f6ecdf);}
 .portrait{
@@ -46,9 +53,12 @@
 .family-card::before{content:"";position:absolute;inset:0;z-index:-1;background:url(grain.svg);opacity:.09}
 .family-card small{font-size:min(3.7cqw,1.95cqh);letter-spacing:.34em;color:#d6b990}
 #coverCaption{margin:0 2%;text-align:center;white-space:pre;font-size:min(4.2cqw,2.3cqh);line-height:1.65;letter-spacing:0}
-.families{font-size:min(4.4cqw,2.3cqh);line-height:1.65;letter-spacing:.035em}
-.families::before{content:"";display:block;width:9%;margin:0 auto 1.5cqh;height:1px;background:#b59564aa}
-.families b{margin-left:.4em;color:#fff9f0;letter-spacing:.12em}
+.families{display:grid;grid-template-columns:repeat(3,max-content);justify-content:center;align-items:baseline;column-gap:.42em;white-space:nowrap;font-size:min(4.4cqw,2.3cqh);line-height:1.65;letter-spacing:.035em}
+.families>div{display:contents}
+.families>div>span:first-child{text-align:right}
+.families .baptism{text-align:left}
+.families::before{grid-column:1/-1;content:"";display:block;width:9%;margin:0 auto 1.5cqh;height:1px;background:#b59564aa}
+.families b{text-align:left;color:#fff9f0;letter-spacing:.12em}
 .pocket{filter:drop-shadow(0 -2px 4px #73513330)}
 .sides{
   --paper:linear-gradient(108deg,#fff4e4,#f7e8d5 53%,#fff6e9);

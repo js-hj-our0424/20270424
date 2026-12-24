@@ -121,10 +121,10 @@
 
   const cover = createWriter(stage,ink=>ink('.lettering path',0,16));
   function syncCover(){
-    cover(!stage.hasAttribute('data-covered') && stage.hasAttribute('data-open') && title.getBoundingClientRect().bottom > 0);
+    cover(stage.hasAttribute('data-open') && title.getBoundingClientRect().bottom > 0);
   }
   stage.addEventListener('coverchange',syncCover);
-  stage.addEventListener('covervisibility',syncCover);
+
   new IntersectionObserver(syncCover).observe(title);
   syncCover();
 
@@ -136,10 +136,8 @@
   });
   let inView = false;
   function sync(replay=false){
-    const pinned = page.closest('.bound') && page.getBoundingClientRect().top <= 0;
-    calendar((inView || pinned) && !page.hasAttribute('data-turning'),replay);
+    calendar(inView,replay);
   }
-  page.addEventListener('calendarturn',()=>sync());
   new IntersectionObserver(entries=>{
     inView = entries[entries.length-1].isIntersecting;
     sync();

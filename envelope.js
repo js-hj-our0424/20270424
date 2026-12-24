@@ -37,9 +37,8 @@
   let last, pending = false;
   function update(){
     pending = false;
-    const book = intro.closest('.bound');
-    const distance = book ? stage.clientHeight*1.15 : intro.offsetHeight - stage.offsetHeight;
-    const p = distance > 0 ? Math.min(1,Math.max(0,-(book || intro).getBoundingClientRect().top/distance)) : 0;
+    const distance = intro.offsetHeight - stage.offsetHeight;
+    const p = distance > 0 ? Math.min(1,Math.max(0,-intro.getBoundingClientRect().top/distance)) : 1;
     if(p === last) return;
     if ((p >= .38) !== stage.hasAttribute('data-open')) {
       stage.toggleAttribute('data-open',p >= .38);

@@ -1,0 +1,22 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120">
+    <defs>
+     <linearGradient id="rose" x2=".35" y2="1"><stop stop-color="#ffb5a1"/><stop offset=".42" stop-color="#d87670"/><stop offset=".85" stop-color="#ae4c49"/><stop offset="1" stop-color="#f49789"/></linearGradient>
+     <radialGradient id="well"><stop stop-color="#e68b7e"/><stop offset=".89" stop-color="#db776e"/><stop offset="1" stop-color="#a34643"/></radialGradient>
+     <g id="sprig" fill="#ffb2a3">
+      <path d="M0 0Q-11-7-7-13Q0-10 0 0M1-5Q1-15 8-17Q10-10 1-5M0-12Q-6-20-1-23Q4-20 0-12"/>
+     </g>
+     <g id="tree">
+      <path d="M60 43Q61 79 47 87L60 84L74 87Q60 79 63 43" fill="#ffb2a3"/>
+      <path d="M61 71Q42 61 39 51M61 67Q77 59 80 48M61 57L49 43M62 55L71 39M59 75L39 67M62 75L80 66" stroke="#ffb2a3" stroke-width="2" fill="none"/>
+      <use href="#sprig" transform="translate(60 48)"/><use href="#sprig" transform="translate(51 48) rotate(-31)"/>
+      <use href="#sprig" transform="translate(70 48) rotate(31)"/><use href="#sprig" transform="translate(44 58) rotate(-55) scale(.85)"/>
+      <use href="#sprig" transform="translate(76 57) rotate(55) scale(.86)"/><use href="#sprig" transform="translate(46 70) rotate(-61) scale(.78)"/>
+      <use href="#sprig" transform="translate(74 70) rotate(61) scale(.78)"/>
+     </g>
+    </defs>
+    <path fill="url(#rose)" stroke="#eb968a" stroke-width="2" d="M58 6Q69 8 78 6Q88 4 94 16Q111 28 112 46Q121 60 112 75Q109 99 89 104Q77 117 60 113Q39 120 29 105Q11 98 9 78Q1 66 7 51Q9 29 24 21Q35 5 58 6Z"/>
+    <circle cx="60" cy="60" r="46" fill="url(#well)" stroke="#a94b44" stroke-width="3"/>
+    <circle cx="60" cy="60" r="43" fill="none" stroke="#ffa699" stroke-width="2"/>
+    <circle cx="60" cy="60" r="38" fill="none" stroke="#ffac9b" stroke-width="1.7" stroke-dasharray="1 3"/>
+    <use href="#tree" style="filter:drop-shadow(0 1px 1px #9e413a)"/>
+   </svg>
