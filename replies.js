@@ -16,6 +16,7 @@
     return {
       uid:'preview',
       listen(){render(read().notes)},
+      readAttendance:async()=>read().attendance,
       async attend(name,side){save({...read(),attendance:{name,side,createdAt:Date.now()}})},
       async send(name,text,privateNote){
         const data = read();
@@ -52,7 +53,8 @@
           xhr.setRequestHeader('Authorization','Bearer '+token);
           xhr.setRequestHeader('X-Sender',encodeURIComponent(sender));
           xhr.setRequestHeader('X-Filename',encodeURIComponent(file.name));
-          xhr.setRequestHeader('X-Transfer',[id,part,file.size].join(':'));
+          // The original photo endpoint accepts only single-file headers.
+          if(file.size>partSize) xhr.setRequestHeader('X-Transfer',[id,part,file.size].join(':'));
           if(receipt)xhr.setRequestHeader('X-Receipt',receipt);
           xhr.timeout=600000;
           xhr.responseType='json';
@@ -66,6 +68,7 @@
           xhr.send(file.slice(part*partSize,(part+1)*partSize,'application/octet-stream'));
         });
       },
+      async readAttendance(){return (await f.getDocFromServer(f.doc(store,'attendance',uid))).data()},
       attend(name,side){return f.setDoc(f.doc(store,'attendance',uid),{name,side,createdAt:f.serverTimestamp()})},
       send(name,text,privateNote){return f.addDoc(privateNote?locked:book,{uid,name,text,createdAt:f.serverTimestamp()})},
       async mine(){const result=await f.getDocs(f.query(locked,f.where('uid','==',uid)));return result.docs.map(d=>({id:d.id,...d.data(),createdAt:d.data().createdAt.toMillis()}))},
@@ -75,7 +78,7 @@
   function connect(){
     if (!connection) connection = (preview ? Promise.resolve(demo()) : cloud()).then(api=>{
       db = api;
-      db.listen();
+      restoreAttendance(api); db.listen();
       return db;
     }).catch(error=>{connection=null;throw error});
     return connection;
@@ -115,7 +118,7 @@
         return;
       }
     }
-    queue=selected.map(file=>({file,id:crypto.randomUUID(),part:0,receipt:null}));
+    queue=selected.map(file=>({file,id:file.size>partSize?crypto.randomUUID():null,part:0,receipt:null}));
     if(!sender.value) sender.value=attendee.value;
     selection.hidden=false;
     send.textContent=preview?'전송 미리보기':'두 사람에게 보내기';
@@ -181,6 +184,42 @@
     return false;
   }
   const selected = side=>sides.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.side===side)));
+  let attendanceRevision=0;
+  const attendanceKey=api=>'jshj-20270424:rsvp:'+api.uid;
+  function rememberAttendance(api,record){
+    if(preview)return;
+    try{
+      if(record)localStorage.setItem(attendanceKey(api),JSON.stringify({name:record.name,side:record.side}));
+      else localStorage.removeItem(attendanceKey(api));
+    }catch{} // Browser storage may be unavailable.
+  }
+  async function restoreAttendance(api){
+    if(attendanceRevision)return;
+    const initialName=attendee.value;
+    function show(record){
+      const valid=record && typeof record.name==='string' && record.name.trim() &&
+        record.name.length<=30 && sides.some(b=>b.dataset.side===record.side);
+      const name=valid?record.name:initialName;
+      attendee.value=name;
+      if(!customWriter)writer.value=name;
+      selected(valid?record.side:'');
+      answer.textContent=valid?'참석해 주셔서 감사합니다.':'이름을 쓰고 한 분을 누르면 참석이 전달돼요.';
+    }
+    if(!preview){
+      try{show(JSON.parse(localStorage.getItem(attendanceKey(api))))}catch{}
+    }
+    try{
+      const record=await api.readAttendance();
+      if(attendanceRevision)return;
+      rememberAttendance(api,record);
+      show(record);
+    }catch{} // Keep the confirmed local copy if reads are restricted or offline.
+  }
+  window.addEventListener('hashchange',()=>{
+    attendanceRevision++;
+    selected('');
+    answer.textContent='이름을 쓰고 한 분을 누르면 참석이 전달돼요.';
+  });
   let customWriter = false;
   writer.addEventListener('input',()=>{
     customWriter = !!writer.value.trim() && writer.value !== attendee.value;
@@ -188,15 +227,17 @@
   attendee.addEventListener('input',()=>{
     if(!customWriter) writer.value = attendee.value;
   });
-  attendee.oninput=()=>{selected('');answer.textContent='이름을 쓰고 한 분을 누르면 참석이 전달돼요.'};
+  attendee.oninput=()=>{attendanceRevision++;selected('');answer.textContent='이름을 쓰고 한 분을 누르면 참석이 전달돼요.'};
   for(const button of sides) button.onclick=async()=>{
     if(!filled(attendee)) return;
     const name=attendee.value.trim(),side=button.dataset.side;
     sides.forEach(b=>b.disabled=true);
-    attendee.readOnly=true;
+    attendanceRevision++; attendee.readOnly=true;
     answer.textContent='참석을 전달하고 있어요.';
     try{
-      await (await connect()).attend(name,side);
+      const api=await connect();
+      await api.attend(name,side);
+      rememberAttendance(api,{name,side});
       selected(side);
       answer.textContent='참석해 주셔서 감사합니다.';
       if(!writer.value) writer.value=name;
