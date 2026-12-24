@@ -1,0 +1,199 @@
+(() => {
+  const get = id => document.getElementById(id);
+  const attendee = get('attendee'), writer = get('writer'), message = get('message');
+  const answer = get('answerState'), state = get('bookState'), form = get('letterForm');
+  const sides = [...document.querySelectorAll('#rsvp button')];
+  const box = get('mailBox'), notes = get('notes'), pause = get('pauseMail');
+  const prev = get('prevMail'), next = get('nextMail');
+  const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  const preview = location.protocol === 'file:' || (local && !new URLSearchParams(location.search).has('live'));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let db, connection, entries = [], timer, paused = reduced.matches, moving = false;
+  const key = 'jshj-20270424:demo';
+  function demo(){
+    const read = () => JSON.parse(localStorage.getItem(key) || '{"notes":[]}');
+    const save = data => {localStorage.setItem(key,JSON.stringify(data));render(data.notes)};
+    return {
+      uid:'preview',
+      listen(){render(read().notes)},
+      async attend(name,side){save({...read(),attendance:{name,side,createdAt:Date.now()}})},
+      async send(name,text,privateNote){
+        const data = read();
+        const list=privateNote ? (data.privateNotes ??= []) : data.notes; list.unshift({id:String(Date.now()),uid:'preview',name,text,createdAt:Date.now()});
+        save(data);
+      },
+      async mine(){return read().privateNotes || []}, async remove(id,privateNote){const data=read();const field=privateNote?"privateNotes":"notes";data[field]=data[field].filter(n=>n.id!==id);save(data)}
+    };
+  }
+  async function cloud(){
+    const base = 'https://www.gstatic.com/firebasejs/11.10.0/firebase-';
+    const [app,auth,f] = await Promise.all(['app','auth','firestore'].map(part=>import(base+part+'.js')));
+    const projectId = 'jshj-mobilewedding';
+    const firebase = app.initializeApp({projectId,authDomain:projectId+'.firebaseapp.com',
+      apiKey:'AIzaSyDDuz_kuqXpFtT001d7KPd6Dlgbjo3wfA4',appId:'1:343579571662:web:a9d823a3564f71b79a67f9'});
+    const login = auth.getAuth(firebase);
+    await login.authStateReady();
+    const {uid} = login.currentUser || (await auth.signInAnonymously(login)).user;
+    const store = f.getFirestore(firebase), book = f.collection(store,'guestbook'), locked = f.collection(store,'privateGuestbook');
+    return {
+      uid,
+      listen(){
+        f.onSnapshot(f.query(book,f.orderBy('createdAt','desc')), {includeMetadataChanges:true}, snap=>{
+          if (!snap.metadata.hasPendingWrites && !snap.metadata.fromCache)
+            render(snap.docs.map(d=>({id:d.id,...d.data(),createdAt:d.data().createdAt.toMillis()})));
+        },()=>{state.textContent='편지를 불러오지 못했어요. 새로고침해 주세요.'});
+      },
+      attend(name,side){return f.setDoc(f.doc(store,'attendance',uid),{name,side,createdAt:f.serverTimestamp()})},
+      send(name,text,privateNote){return f.addDoc(privateNote?locked:book,{uid,name,text,createdAt:f.serverTimestamp()})},
+      async mine(){const result=await f.getDocs(f.query(locked,f.where('uid','==',uid)));return result.docs.map(d=>({id:d.id,...d.data(),createdAt:d.data().createdAt.toMillis()}))},
+      remove(id,privateNote){return f.deleteDoc(f.doc(privateNote?locked:book,id))}
+    };
+  }
+  function connect(){
+    if (!connection) connection = (preview ? Promise.resolve(demo()) : cloud()).then(api=>{
+      db = api;
+      db.listen();
+      return db;
+    }).catch(error=>{connection=null;throw error});
+    return connection;
+  }
+  get('storageNote').textContent = preview ? '미리보기 · 이 브라우저에만 저장돼요.' : '작성한 기기의 같은 브라우저에서만 삭제할 수 있어요.';
+  const observer = new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting) return;
+    observer.disconnect();
+    connect().catch(()=>state.textContent='방명록에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  },{rootMargin:'300px'});
+  observer.observe(form);
+  function filled(field){
+    if(field.value.trim()) return true;
+    field.setCustomValidity('내용을 입력해 주세요.');
+    field.reportValidity();
+    field.setCustomValidity('');
+    return false;
+  }
+  const selected = side=>sides.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.side===side)));
+  let customWriter = false;
+  writer.addEventListener('input',()=>{
+    customWriter = !!writer.value.trim() && writer.value !== attendee.value;
+  });
+  attendee.addEventListener('input',()=>{
+    if(!customWriter) writer.value = attendee.value;
+  });
+  attendee.oninput=()=>{selected('');answer.textContent='이름을 쓰고 한 분을 누르면 참석이 전달돼요.'};
+  for(const button of sides) button.onclick=async()=>{
+    if(!filled(attendee)) return;
+    const name=attendee.value.trim(),side=button.dataset.side;
+    sides.forEach(b=>b.disabled=true);
+    attendee.readOnly=true;
+    answer.textContent='참석을 전달하고 있어요.';
+    try{
+      await (await connect()).attend(name,side);
+      selected(side);
+      answer.textContent='참석해 주셔서 감사합니다.';
+      if(!writer.value) writer.value=name;
+    }catch{answer.textContent='저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.'}
+    finally{attendee.readOnly=false;sides.forEach(b=>b.disabled=false)}
+  };
+  const sealed = get('sealed'), manage = get('manageSealed'), dialog = get('privateDialog');
+  const choices = [...form.querySelectorAll('[name=visibility]')];
+  function visibilityChanged(){
+    manage.hidden = !sealed.checked;
+    state.textContent = sealed.checked ? '비공개 편지는 아래 목록에 표시되지 않아요.' : '이름과 글이 공개돼요.';
+  }
+  choices.forEach(input=>input.onchange=visibilityChanged);
+  visibilityChanged();
+  manage.onclick=async()=>{
+    const list=get('privateList');
+    list.textContent='불러오는 중…';
+    dialog.showModal();
+    try{
+      const api=await connect();
+      const mine=await api.mine();
+      list.replaceChildren();
+      if(!mine.length) list.textContent='보낸 비공개 편지가 없어요.';
+      for(const item of mine.sort((a,b)=>b.createdAt-a.createdAt)){
+        const row=card(item,true);
+        list.append(row);
+      }
+    }catch{list.textContent='비공개 편지를 불러오지 못했어요.'}
+  };
+  get('closePrivate').onclick=()=>dialog.close();
+  dialog.onclose=()=>get('privateList').replaceChildren();
+
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(!filled(writer)||!filled(message)||form.querySelector('[type=submit]').disabled) return;
+    const button=form.querySelector('[type=submit]');
+    const privateNote=sealed.checked;
+    choices.forEach(input=>input.disabled=true);
+    button.disabled=writer.readOnly=message.readOnly=true;
+    state.textContent='편지를 보내고 있어요.';
+    try{
+      await (await connect()).send(writer.value.trim(),message.value.trim(),privateNote);
+      message.value='';
+      state.textContent='따뜻한 마음이 두 사람에게 전해졌습니다.';
+    }catch{state.textContent='저장하지 못했어요. 잠시 후 다시 시도해 주세요.'}
+    finally{choices.forEach(input=>input.disabled=false);button.disabled=writer.readOnly=message.readOnly=false}
+  };
+
+  function card(item,privateNote=false){
+    const node=document.createElement('article');
+    node.className='note';
+    node.innerHTML='<header><span></span><time></time></header><p></p>';
+    node.querySelector('span').textContent='From. '+item.name;
+    node.querySelector('time').textContent=new Date(item.createdAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'});
+    node.querySelector('p').textContent=item.text;
+    if(item.uid===db.uid){
+      const button=document.createElement('button');
+      button.textContent='삭제';
+      button.onclick=async()=>{
+        if(!confirm('이 편지를 삭제할까요?'))return;
+        button.disabled=true;
+        try{await db.remove(item.id,privateNote);if(privateNote){node.remove();if(!get("privateList").childElementCount) dialog.close();}state.textContent='편지를 삭제했어요.'}
+        catch{state.textContent='삭제하지 못했어요. 다시 시도해 주세요.';button.disabled=false}
+      };
+      node.querySelector('header').append(button);
+    }
+    return node;
+  }
+  function render(items){
+    entries=items;
+    notes.getAnimations().forEach(a=>a.cancel());
+    moving=false;
+    get('total').textContent='받은 편지  '+items.length+'통';
+    notes.replaceChildren(...items.map(item=>card(item)));
+    if(!items.length) notes.textContent='첫 번째 축하 편지를 기다리고 있어요.';
+    schedule();
+  }
+  function schedule(){
+    clearTimeout(timer);
+    const overflow=entries.length>1 && notes.offsetHeight>box.clientHeight;
+    pause.hidden=prev.hidden=next.hidden=!overflow;
+    pause.textContent=paused?'재생':'멈춤';
+    if(overflow && !paused && !moving && !document.hidden && !notes.matches(':focus-within'))
+      timer=setTimeout(()=>slide(true),5200);
+  }
+  function slide(forward){
+    if(moving || notes.children.length<2)return;
+    clearTimeout(timer);
+    moving=true;
+    if(!forward) notes.prepend(notes.lastElementChild);
+    const delta=notes.children[1].offsetTop-notes.firstElementChild.offsetTop;
+    const frames=[{transform:'translateY(0)'},{transform:'translateY(-'+delta+'px)'}];
+    const animation=notes.animate(forward?frames:frames.reverse(),{duration:reduced.matches?0:620,easing:'ease-in-out'});
+    animation.onfinish=()=>{
+      if(forward) notes.append(notes.firstElementChild);
+      moving=false;
+      schedule();
+    };
+  }
+  pause.onclick=()=>{paused=!paused;schedule()};
+  prev.onclick=()=>slide(false);
+  next.onclick=()=>slide(true);
+  notes.addEventListener('focusin',()=>clearTimeout(timer));
+  notes.addEventListener('focusout',()=>setTimeout(schedule,0));
+  notes.addEventListener('pointerdown',()=>{paused=true;schedule()});
+  new ResizeObserver(schedule).observe(box);
+  new ResizeObserver(schedule).observe(notes);
+  document.addEventListener('visibilitychange',schedule);
+})();

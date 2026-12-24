@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const stage = document.querySelector('.stage');
   let views = 1;
   // Keep local previews separate from the public invitation counter.
@@ -144,6 +144,7 @@
     }
     frame=requestAnimationFrame(draw);
   }
+  new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) stop(); }).observe(stage);
   stage.addEventListener('coverchange',celebrate);
   reduced.addEventListener('change',stop);
   celebrate();

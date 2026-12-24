@@ -1,4 +1,4 @@
-﻿// Each path follows one pen stroke in a 24 by 28 character box.
+// Each path follows one pen stroke in a 24 by 28 character box.
 (() => {
   const strokes = {
     '우':['M12 3C3 2 3 13 12 12C21 11 20 1 10 3','M1 17Q10 15 22 15','M12 16L11 26'],
@@ -76,17 +76,15 @@
       });
     }
     configure(ink);
-    function reset() {
-      for (const {path,length} of timeline) {
-        path.style.visibility = 'hidden';
-        path.style.strokeDasharray = String(length);
-        path.style.strokeDashoffset = String(length);
-      }
+    for (const {path,length} of timeline) {
+      path.style.visibility = 'hidden';
+      path.style.strokeDasharray = String(length);
+      path.style.strokeDashoffset = String(length);
     }
-    let frame;
-    function play() {
-      cancelAnimationFrame(frame);
-      reset();
+    let started = false;
+    return function playOnce(visible) {
+      if (!visible || started) return;
+      started = true;
       let index = 0;
       const zero = performance.now();
       function draw(now) {
@@ -101,21 +99,9 @@
           path.style.strokeDasharray = 'none';
           index++;
         }
-        if (index < timeline.length) frame = requestAnimationFrame(draw);
+        if (index < timeline.length) requestAnimationFrame(draw);
       }
-      frame = requestAnimationFrame(draw);
-    }
-    reset();
-  
-    let active = false;
-    return function setActive(enabled,replay=false) {
-      if(enabled === active && !replay) return;
-      active = enabled;
-      if(active) play();
-      else {
-        cancelAnimationFrame(frame);
-        reset();
-      }
+      requestAnimationFrame(draw);
     };
   }
 
@@ -134,14 +120,9 @@
     ink('.chosen .arrow path:last-child',145);
     ink('.chosen .ring path',590,0,120);
   });
-  let inView = false;
-  function sync(replay=false){
-    calendar(inView,replay);
-  }
-  new IntersectionObserver(entries=>{
-    inView = entries[entries.length-1].isIntersecting;
-    sync();
+  new IntersectionObserver((entries,observer)=>{
+    if (!entries.some(entry=>entry.isIntersecting)) return;
+    observer.disconnect();
+    calendar(true);
   },{rootMargin:'0px 0px -8% 0px'}).observe(signature);
-  document.getElementById('calendar').addEventListener('click',()=>sync(true));
 })();
-

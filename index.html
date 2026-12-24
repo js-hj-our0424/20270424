@@ -25,10 +25,10 @@ p{margin:12px 0;white-space:pre-line}
 #map,#copy{display:inline-block;font-size:18px;line-height:1.15;text-decoration:none;border:1px solid #47614c;border-radius:24px;padding:13px 21px;background:#47614c;color:white;margin:6px 2px;cursor:pointer}
 #copy{background:transparent;color:#39553e}
 output{display:block;font-size:17px;min-height:28px}
-</style><link rel="stylesheet" href="calendar.css?v=4"><link rel="stylesheet" href="clock.css?v=3">
+</style><link rel="stylesheet" href="calendar.css?v=4"><link rel="stylesheet" href="clock.css?v=5">
 
-<link rel="stylesheet" href="envelope.css?v=22">
-<link rel="stylesheet" href="letters.css?v=14"><link rel="stylesheet" href="gallery.css"><main>
+<link rel="stylesheet" href="envelope.css?v=23">
+<link rel="stylesheet" href="letters.css?v=16"><link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="replies.css?v=2"><main>
 <div id="letters"><div class="stack"><div id="intro">
  <div class="stage"><div class="mail-frame">
   <div class="back stock"></div>
@@ -116,13 +116,40 @@ output{display:block;font-size:17px;min-height:28px}
   <h2 id="massTitle">혼배미사 순서</h2>
   <div id="massOrder" class="ruled"></div>
 </section>
-<section class="draft replies" aria-label="참석 여부와 방명록">
-  <small>RSVP</small>
-  <h2 id="rsvpTitle">참석 여부 전달</h2>
-  <div id="rsvp" class="ruled"></div>
-  <small>GUESTBOOK</small>
-  <h2 id="guestbookTitle">방명록</h2>
-  <div id="guestbook" class="ruled"></div>
+<section class="replies" aria-label="참석 여부와 방명록">
+  <div id="rsvp">
+    <h2>참석 여부 전달</h2>
+    <div class="answer">
+      <input id="attendee" maxlength="30" required placeholder="성함" aria-label="참석자 성함" autocomplete="name">
+      <button type="button" data-side="정석">정석</button>
+      <button type="button" data-side="혜정">혜정</button>
+    </div>
+    <p id="answerState" role="status">이름을 쓰고 한 분을 누르면 참석이 전달돼요.</p>
+  </div>
+  <div id="guestbook">
+    <small>GUESTBOOK</small>
+    <h2>축하의 편지</h2>
+    <form id="letterForm">
+      <div class="from">From. <input id="writer" required maxlength="30" placeholder="보내는 분" aria-label="방명록 이름" autocomplete="name"><span aria-hidden="true">♡</span></div>
+      <textarea id="message" required maxlength="300" rows="3" placeholder="두 사람에게 축하의 마음을 남겨 주세요." aria-label="방명록 내용"></textarea>
+      <div class="send">
+        <div role="radiogroup" aria-label="편지 공개 범위" id="privacy">
+          <label><input name="visibility" type="radio" value="public" checked>공개</label>
+          <label><input name="visibility" type="radio" value="private" id="sealed">비공개</label>
+        </div>
+        <button type="submit">✉ 편지 남기기</button>
+      </div>
+      <button type="button" id="manageSealed" hidden>내 비공개 편지 관리</button>
+    </form>
+    <dialog id="privateDialog" aria-label="내 비공개 편지">내 비공개 편지<div id="privateList"></div><button id="closePrivate">닫기</button></dialog><p id="bookState" role="status"></p>
+    <div class="mailNav"><span id="total">받은 편지</span>
+      <button id="pauseMail" hidden>멈춤</button>
+      <button id="prevMail" aria-label="이전 편지" hidden>〈</button>
+      <button id="nextMail" aria-label="다음 편지" hidden>〉</button>
+    </div>
+    <div id="mailBox"><div id="notes"></div></div>
+    <p id="storageNote"></p>
+  </div>
 </section>
 <section class="draft gifts" aria-labelledby="giftsTitle">
   <small>WITH LOVE</small>
@@ -214,7 +241,7 @@ el('copy').onclick=async()=>{
   }
 };
 </script>
-<script src="envelope.js?v=19"></script><script src="celebration.js?v=5"></script><script src="gallery.js"></script><script src="handwriting.js?v=7"></script><script src="clock.js"></script><script src="venue-map.js?v=3"></script></html>
+<script src="envelope.js?v=20"></script><script src="celebration.js?v=6"></script><script src="gallery.js"></script><script src="handwriting.js?v=8"></script><script src="clock.js?v=4"></script><script src="venue-map.js?v=5"></script><script src="replies.js?v=5"></script></html>
 
 
 

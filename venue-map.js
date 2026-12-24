@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const id = wedding.naverMapClientId?.trim();
   if (!id) return;
   const preview = document.getElementById('mapPreview');
@@ -17,7 +17,7 @@
     panel.hidden = false;
     const map = new maps.Map(panel,{center,zoom:16,zoomControl:true,
       zoomControlOptions:{style:maps.ZoomControlStyle.SMALL,position:maps.Position.TOP_RIGHT},
-      scrollWheel:false});
+      draggable:true,pinchZoom:true,scrollWheel:false});
     new maps.Marker({position:center,map,title:wedding.venue});
     preview.hidden = true;
   };

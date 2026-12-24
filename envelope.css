@@ -1,6 +1,6 @@
-﻿#intro{height:215vh;height:215svh}
+#intro{overflow-anchor:none}
 .stage{
-  position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;
+  position:relative;height:100vh;height:100svh;overflow:hidden;
   isolation:isolate;container-type:size;background:transparent;
   --drop:0px;--turn:0deg;--fade:1;--offset:0px;--zoom:.82;--crop:100%;
 }
@@ -78,7 +78,7 @@
   transform:translate(-50%,-50%) perspective(420px) rotate(-6deg);
   filter:drop-shadow(1px 5px 4px #562c2560);
 }
-@media(prefers-reduced-motion:reduce){#intro{height:100svh}.stage{position:relative}}
+
 
 
 

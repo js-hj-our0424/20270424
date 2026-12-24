@@ -53,15 +53,16 @@
 }
 /* Local preview photo from https://ohandrew.tistory.com/7075425 */
 #letters section.location{
-  background:linear-gradient(#15100bb8,#19130eac 26%,#19140e44 44%,#16120eac 62%,#14120fc4 85%,#14120fd4),url("songdo-sanctuary.jpg") 52% 50%/cover no-repeat;
-  color:#fffaf0;text-shadow:0 1px 4px #181009;
+  background:#fffaf1;
+  color:#304936;
 }
-.location #address,.transit p{color:#fffaf0}
-.location small,.transit h3{color:#ffe5b7}
-.location #mapPreview,.location .travel-actions :is(#map,#copy){
-  color:#fff9eb;background:#16130e52;border-color:#fff4d977;text-shadow:0 1px 4px #16130e;
+#letters section.location::before{
+  display:block;
+  background:url("songdo-sanctuary.jpg") 52% 50%/cover no-repeat;
+  opacity:.16;
+  mix-blend-mode:normal;
+  pointer-events:none;
 }
-#venueMap{text-shadow:none}
 #venueMap{width:100%;height:100%}
 
 /* Empty stationery until the couple supplies each section. */
@@ -73,8 +74,5 @@
   background:repeating-linear-gradient(transparent 0 calc(var(--line) - 1px),#a98d6040 calc(var(--line) - 1px) var(--line));
 }
 .draft.mass .ruled:empty{height:calc(6 * var(--line))}
-.draft.replies{--sheet:#f0f3e7}
-.draft.replies .ruled:empty{height:calc(2 * var(--line))}
-#rsvp{margin-bottom:7svh}
 .draft.gifts{--sheet:#fff5ea}
 .draft.closing{--sheet:#faf4e8}

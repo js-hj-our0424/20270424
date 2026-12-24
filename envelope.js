@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const intro = document.getElementById('intro');
   const stage = intro.querySelector('.stage');
   const details = {
@@ -34,17 +34,15 @@
   };
   const frame = stage.querySelector('.mail-frame');
   const wax = frame.querySelector('.wax');
-  let last, pending = false;
-  function update(){
-    pending = false;
-    const distance = intro.offsetHeight - stage.offsetHeight;
-    const p = distance > 0 ? Math.min(1,Math.max(0,-intro.getBoundingClientRect().top/distance)) : 1;
-    if(p === last) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let progress = reduced.matches || window.scrollY > 0 ? 1 : 0;
+  let target = progress, frameId = 0, previous = 0;
+  function render(p){
     if ((p >= .38) !== stage.hasAttribute('data-open')) {
       stage.toggleAttribute('data-open',p >= .38);
       stage.dispatchEvent(new Event('coverchange'));
     }
-    last = p;
+
     const rect = frame.getBoundingClientRect();
     const height = stage.clientHeight;
     const gap = (height-rect.height)/2;
@@ -81,13 +79,31 @@
     style.setProperty('--zoom',zoom);
     style.setProperty('--crop',crop+'px');
   }
-  function schedule(){
-    if(!pending){pending=true;requestAnimationFrame(update)}
+  // Scroll only triggers the seal. The document always moves at native speed.
+  function animate(now){
+    const step = Math.max(0,now-previous)/1100;
+    previous = now;
+    progress = target ? Math.min(1,progress+step) : Math.max(0,progress-step);
+    render(progress);
+    frameId = progress === target ? 0 : requestAnimationFrame(animate);
   }
-  window.addEventListener('scroll',schedule,{passive:true});
-  window.addEventListener('resize',()=>{last=undefined;schedule()});
-  window.addEventListener('pageshow',schedule);
-  update();
+  function sync(){
+    const next = reduced.matches || window.scrollY > 0 ? 1 : 0;
+    if(reduced.matches){
+      cancelAnimationFrame(frameId);
+      frameId = 0;
+      render(progress = target = 1);
+    } else if(next !== target){
+      target = next;
+      if(!frameId){
+        previous = performance.now();
+        frameId = requestAnimationFrame(animate);
+      }
+    }
+  }
+  window.addEventListener('scroll',sync,{passive:true});
+  window.addEventListener('pageshow',sync);
+  reduced.addEventListener('change',sync);
+  new ResizeObserver(()=>render(progress)).observe(stage);
+  render(progress);
 })();
-
-
