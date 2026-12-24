@@ -43,6 +43,26 @@
             render(snap.docs.map(d=>({id:d.id,...d.data(),createdAt:d.data().createdAt.toMillis()})));
         },()=>{state.textContent='편지를 불러오지 못했어요. 새로고침해 주세요.'});
       },
+      async uploadPhoto(file,sender,report){
+        const token=await login.currentUser.getIdToken();
+        await new Promise((resolve,reject)=>{
+          const xhr=new XMLHttpRequest();
+          xhr.open('POST','https://jshj-wedding-photo.stuffy326.workers.dev/photo');
+          xhr.setRequestHeader('Authorization','Bearer '+token);
+          xhr.setRequestHeader('X-Sender',encodeURIComponent(sender));
+          xhr.setRequestHeader('X-Filename',encodeURIComponent(file.name));
+          xhr.timeout=120000;
+          xhr.responseType='json';
+          xhr.upload.onprogress=e=>{if(e.lengthComputable)report(.95*e.loaded/e.total)};
+          xhr.onerror=xhr.ontimeout=()=>reject(new Error('network'));
+          xhr.onload=()=>{
+            if(xhr.status!==200 || xhr.response?.ok!==true)return reject(new Error(String(xhr.status)));
+            report(1);
+            resolve();
+          };
+          xhr.send(file);
+        });
+      },
       attend(name,side){return f.setDoc(f.doc(store,'attendance',uid),{name,side,createdAt:f.serverTimestamp()})},
       send(name,text,privateNote){return f.addDoc(privateNote?locked:book,{uid,name,text,createdAt:f.serverTimestamp()})},
       async mine(){const result=await f.getDocs(f.query(locked,f.where('uid','==',uid)));return result.docs.map(d=>({id:d.id,...d.data(),createdAt:d.data().createdAt.toMillis()}))},
@@ -64,6 +84,81 @@
     connect().catch(()=>state.textContent='방명록에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
   },{rootMargin:'300px'});
   observer.observe(form);
+  // Upload only. Never request a download URL or enumerate bucket objects.
+  const files=get('giftFiles'), pick=get('pickPhotos'), send=get('sendPhotos');
+  const sender=get('photoSender'), clear=get('clearPhotos'), selection=get('photoSelection');
+  const result=get('photoResult'), progress=get('photoProgress');
+  const types={jpg:'jpeg',jpeg:'jpeg',png:'png',webp:'webp',heic:'heic',heif:'heif'};
+  let queue=[], busy=false;
+  function resetPhotos(){
+    queue=[];
+    files.value='';
+    selection.hidden=true;
+    progress.hidden=true;
+    result.textContent='';
+  }
+  pick.onclick=()=>files.click();
+  clear.onclick=resetPhotos;
+  files.onchange=()=>{
+    const selected=Array.from(files.files);
+    resetPhotos();
+    if(!selected.length)return;
+    if(selected.length>10){
+      result.textContent='한 번에 10장까지 선택해 주세요.';
+      return;
+    }
+    for(const file of selected){
+      const ext=file.name.split('.').pop().toLowerCase();
+      if(!Object.hasOwn(types,ext) || (file.type && file.type!=='image/'+types[ext] && file.type!=='application/octet-stream')){
+        result.textContent='JPG, PNG, WebP, HEIC, HEIF 사진만 선택해 주세요.';
+        return;
+      }
+      if(!file.size || file.size>15000000){
+        result.textContent='빈 파일이나 15MB가 넘는 사진은 제외해 주세요.';
+        return;
+      }
+    }
+    queue=selected;
+    if(!sender.value) sender.value=attendee.value;
+    selection.hidden=false;
+    send.textContent=preview?'전송 미리보기':'두 사람에게 보내기';
+    result.textContent=queue.length+'장을 선택했어요.'+(preview?' 미리보기에서는 실제로 전송되지 않아요.':'');
+  };
+  send.onclick=async()=>{
+    if(!queue.length||busy)return;
+    busy=true;
+    pick.disabled=send.disabled=clear.disabled=sender.disabled=true;
+    progress.hidden=false;
+    progress.value=0;
+    const count=queue.length;
+    const label=sender.value.trim();
+    result.textContent='사진을 준비하고 있어요.';
+    try{
+      const api=preview?null:await connect();
+      while(queue.length){
+        const file=queue[0],sent=count-queue.length;
+        result.textContent=(sent+1)+' / '+count+(preview?'장 미리보기':'장 보내는 중…');
+        const report=fraction=>{progress.value=(sent+fraction)/count};
+        if(preview){
+          await new Promise(resolve=>setTimeout(resolve,300));
+          report(1);
+        }else{
+
+          await api.uploadPhoto(file,label,report);
+        }
+        queue.shift();
+      }
+      resetPhotos();
+      result.textContent=preview?'미리보기 완료 · 사진은 전송되지 않았어요.':count+'장의 소중한 순간을 선물해 주셔서 감사합니다.';
+    }catch(error){
+      progress.hidden=true;
+      send.textContent='남은 사진 다시 보내기';
+      result.textContent=error.message==='429'?'요청이 많아요. 1분 뒤 남은 사진을 다시 보내 주세요.':(count-queue.length)+'장 완료 · 남은 '+queue.length+'장의 전송을 확인하지 못했어요.';
+    }finally{
+      busy=false;
+      pick.disabled=send.disabled=clear.disabled=sender.disabled=false;
+    }
+  };
   function filled(field){
     if(field.value.trim()) return true;
     field.setCustomValidity('내용을 입력해 주세요.');

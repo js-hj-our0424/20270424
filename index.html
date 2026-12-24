@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel='preload' href='invitation-text.woff?v=2' as='font' type='font/woff' crossorigin fetchpriority='high'>
+<link rel='preload' href='invitation-text.woff?v=4' as='font' type='font/woff' crossorigin fetchpriority='high'>
 <script>
 (() => {
   // Keep the invitation's dimensions independent of mobile browser chrome.
@@ -25,7 +25,7 @@
 <title>결혼합니다</title>
 <style>
 /* 네이버·네이버문화재단 제공 나눔손글씨 성실체 https://hangeul.naver.com/font/clova */
-@font-face{font-family:InvitationText;src:url('invitation-text.woff?v=2') format('woff');font-display:block}
+@font-face{font-family:InvitationText;src:url('invitation-text.woff?v=4') format('woff');font-display:block}
 @font-face{font-family:NanumSeongSirCe;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;src:url("NanumSeongSirCe.woff") format("woff");font-display:block}
 :root{--page-unit:1vh;-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:only light;font-family:InvitationText,"AppleMyungjo",Batang,serif}
 button,input,textarea,select{font-family:inherit}
@@ -129,7 +129,7 @@ html.preparing{overflow:hidden}
 <link rel="stylesheet" href="calendar.css?v=4"><link rel="stylesheet" href="clock.css?v=6">
 
 <link rel="stylesheet" href="envelope.css?v=26">
-<link rel="stylesheet" href="letters.css?v=19"><link rel="stylesheet" href="gallery.css?v=2"><link rel="stylesheet" href="replies.css?v=4"><main>
+<link rel="stylesheet" href="letters.css?v=19"><link rel="stylesheet" href="gallery.css?v=2"><link rel="stylesheet" href="replies.css?v=4"><link rel="stylesheet" href="photo-gift.css"><main>
 <div id="letters"><div class="stack"><div id="intro">
  <div class="stage"><div class="mail-frame">
   <div class="back stock"></div>
@@ -212,6 +212,23 @@ html.preparing{overflow:hidden}
   <div id="galleryGrid"></div>
   <p>사진을 누르면 크게 볼 수 있어요</p>
 </section>
+<section class="photoGift" aria-labelledby="photoGiftTitle">
+  <small>FROM YOUR CAMERA</small>
+  <h2 id="photoGiftTitle">여러분의 눈에 담긴 오늘</h2>
+  <p>저희가 미처 보지 못한 순간들을<br>사진으로 선물해 주세요.</p>
+  <div class="photoEnvelope" aria-hidden="true"><span>♡</span></div>
+  <input type="file" id="giftFiles" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple hidden>
+  <button type="button" id="pickPhotos">사진 고르기</button>
+  <p class="giftHint">한 번에 10장 · 한 장당 최대 15MB<br>원본 사진은 두 사람의 비공개 텔레그램 그룹에 전달돼요.</p>
+  <div id="photoSelection" hidden>
+    <label>보내는 분 <input id="photoSender" maxlength="30" placeholder="이름 (선택)"></label>
+    <p class="giftHint">원본에 촬영 위치와 시간이 포함될 수 있어요.</p>
+    <button type="button" id="sendPhotos">두 사람에게 보내기</button>
+    <button type="button" id="clearPhotos">취소</button>
+    <progress id="photoProgress" aria-label="사진 전송률" max="1" value="0" hidden></progress>
+  </div>
+  <p id="photoResult" role="status"></p>
+</section>
 <section class="draft mass" aria-labelledby="massTitle">
   <small>NUPTIAL MASS</small>
   <h2 id="massTitle">혼배미사 순서</h2>
@@ -279,8 +296,7 @@ html.preparing{overflow:hidden}
 <script>
 (() => {
   const heading = document.getElementById('closingTitle');
-  function greet(){
-    heading.textContent = '소중한 당신에게';
+  function linkName(){
     const code = location.hash.match(/^#to=([A-Za-z0-9_-]{2,160})$/)?.[1];
     if (!code) return;
     try {
@@ -288,9 +304,19 @@ html.preparing{overflow:hidden}
       const name = new TextDecoder('utf-8',{fatal:true})
         .decode(Uint8Array.from(raw,c=>c.charCodeAt(0))).trim().replace(/님$/,'');
       if (!name || name.length>30 || /[\x00-\x1f\x7f<>\u202a-\u202e\u2066-\u2069]/.test(name)) return;
-      heading.textContent = '소중한 '+name+'님께';
-      heading.style.fontFamily='NanumSeongSirCe,InvitationText,serif';
-    } catch { /* Invalid or truncated codes keep the general greeting. */ }
+      return name;
+    } catch { return ''; }
+  }
+  let previousName='';
+  function greet(){
+    const name=linkName() || '';
+    heading.textContent=name ? '소중한 '+name+'님께' : '소중한 당신에게';
+    heading.style.fontFamily=name ? 'NanumSeongSirCe,InvitationText,serif' : '';
+    for(const id of ['attendee','writer']){
+      const field=document.getElementById(id);
+      if(field.value===previousName) field.value=name;
+    }
+    previousName=name;
   }
   window.addEventListener('hashchange',greet);
   greet();
@@ -372,7 +398,7 @@ el('copy').onclick=async()=>{
   }
 };
 </script>
-<script src="envelope.js?v=22"></script><script src="celebration.js?v=6"></script><script src="gallery.js"></script><script src="handwriting.js?v=12"></script><script src="clock.js?v=4"></script><script src="venue-map.js?v=5"></script><script src="replies.js?v=7"></script></html>
+<script src="envelope.js?v=22"></script><script src="celebration.js?v=6"></script><script src="gallery.js"></script><script src="handwriting.js?v=12"></script><script src="clock.js?v=4"></script><script src="venue-map.js?v=5"></script><script src="replies.js?v=9"></script></html>
 
 
 

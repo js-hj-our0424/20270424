@@ -1,0 +1,14 @@
+#letters section.photoGift{--sheet:#f9f3e6;padding:54px 8% 36px;font-size:18px}
+#letters #photoGiftTitle{margin:12px 0 0;font-size:26px}
+.photoGift p{margin:9px 0}
+.photoGift .giftHint,#photoResult{font-size:15px;color:#705848;line-height:1.5}
+.photoEnvelope{position:relative;margin:39px 0 20px;width:89px;height:52px;background:#dfc5a1;transform:rotate(-5deg);box-shadow:0 4px 8px #6d482022}
+.photoEnvelope span{position:absolute;inset:-23px 11px 8px;border:5px solid #fffef7;background:#dbe1ce;color:#a85446;transform:rotate(12deg);font:25px/1.35 serif}
+.photoEnvelope:after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#f9ead0 49%,#eed9b9 50%);clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
+.photoGift button,.photoGift input{font:inherit;padding:7px 14px;border:1px solid #c2b294;border-radius:5px;background:#fffaf2;color:#43513f;cursor:pointer}
+#pickPhotos,#sendPhotos{background:#445c49;color:#fffaf1;border-color:#445c49}
+#photoSender{width:55%;cursor:text;font-family:NanumSeongSirCe,InvitationText,serif}
+#photoSelection{width:100%;margin-top:9px}
+.photoGift button:disabled{opacity:.55}
+#photoProgress{margin:15px auto 0;accent-color:#48664a;width:90%;height:7px}
+#photoResult{min-height:1.5em;overflow-wrap:anywhere}
