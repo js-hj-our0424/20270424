@@ -10,25 +10,6 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let db, connection, entries = [], timer, paused = reduced.matches, moving = false;
   const key = 'jshj-20270424:demo';
-  const heart=get('heartButton'), heartStatus=get('heartStatus');
-  function displayHearts(n){
-    get('heartCount').textContent=n.toLocaleString('ko-KR');
-    heartStatus.textContent='';
-  }
-  heart.onclick=async()=>{
-    heart.disabled=true;
-    try{
-      await (await connect()).addHeart();
-      if(!reduced.matches){
-        const burst=document.createElement('i');
-        burst.textContent='♥';
-        burst.setAttribute('aria-hidden','true');
-        heart.append(burst);
-        setTimeout(()=>burst.remove(),1100);
-      }
-    }catch{heartStatus.textContent='하트를 보내지 못했어요. 잠시 후 다시 눌러 주세요.'}
-    finally{heart.disabled=false}
-  };
   const music=get('piano');
   if(wedding.music){
     const player=new Audio();
@@ -60,14 +41,6 @@
       uid:'preview',
       listen(){
         render(read().notes);
-        displayHearts(read().hearts||0);
-        window.addEventListener('storage',e=>{if(e.key===key)displayHearts(read().hearts||0)});
-      },
-      async addHeart(){
-        const data=read();
-        data.hearts=(data.hearts||0)+1;
-        localStorage.setItem(key,JSON.stringify(data));
-        displayHearts(data.hearts);
       },
       readAttendance:async()=>read().attendance,
       async attend(name,side,companions){save({...read(),attendance:{name,side,companions,createdAt:Date.now()}})},
@@ -89,14 +62,9 @@
     await login.authStateReady();
     const {uid} = login.currentUser || (await auth.signInAnonymously(login)).user;
     const store = f.getFirestore(firebase), book = f.collection(store,'guestbook'), locked = f.collection(store,'privateGuestbook');
-    const hearts=f.doc(store,'statistics','hearts');
     return {
       uid,
-      addHeart(){return f.setDoc(hearts,{count:f.increment(1)},{merge:true})},
       listen(){
-        f.onSnapshot(hearts,{includeMetadataChanges:true},snap=>{
-          if(!snap.metadata.hasPendingWrites && !snap.metadata.fromCache)displayHearts(snap.data()?.count||0);
-        },()=>{heartStatus.textContent='하트 집계를 불러오지 못했어요.'});
         f.onSnapshot(f.query(book,f.orderBy('createdAt','desc')), {includeMetadataChanges:true}, snap=>{
           if (!snap.metadata.hasPendingWrites && !snap.metadata.fromCache)
             render(snap.docs.map(d=>({id:d.id,...d.data(),createdAt:d.data().createdAt.toMillis()})));
