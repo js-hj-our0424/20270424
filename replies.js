@@ -10,14 +10,67 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let db, connection, entries = [], timer, paused = reduced.matches, moving = false;
   const key = 'jshj-20270424:demo';
+  const heart=get('heartButton'), heartStatus=get('heartStatus');
+  function displayHearts(n){
+    get('heartCount').textContent=n.toLocaleString('ko-KR');
+    heartStatus.textContent='';
+  }
+  heart.onclick=async()=>{
+    heart.disabled=true;
+    try{
+      await (await connect()).addHeart();
+      if(!reduced.matches){
+        const burst=document.createElement('i');
+        burst.textContent='♥';
+        burst.setAttribute('aria-hidden','true');
+        heart.append(burst);
+        setTimeout(()=>burst.remove(),1100);
+      }
+    }catch{heartStatus.textContent='하트를 보내지 못했어요. 잠시 후 다시 눌러 주세요.'}
+    finally{heart.disabled=false}
+  };
+  const music=get('piano');
+  if(wedding.music){
+    const player=new Audio();
+    player.preload='none';
+    player.loop=true;
+    player.src=wedding.music;
+    music.hidden=false;
+    function sync(){
+      music.textContent=player.paused?'♫':'Ⅱ';
+      music.setAttribute('aria-label',player.paused?'배경음악 재생':'배경음악 일시정지');
+      music.setAttribute('aria-pressed',String(!player.paused));
+    }
+    player.onplay=player.onpause=sync;
+    music.onclick=async()=>{
+      if(!player.paused)return player.pause();
+      try{await player.play()}catch{sync();music.textContent='!';music.setAttribute('aria-label','음악을 불러오지 못했어요. 다시 재생')}
+    };
+  }
+  function deliver(){
+    if(reduced.matches)return;
+    const scene=get('delivery');
+    scene.hidden=false;
+    setTimeout(()=>scene.hidden=true,2450);
+  }
   function demo(){
     const read = () => JSON.parse(localStorage.getItem(key) || '{"notes":[]}');
     const save = data => {localStorage.setItem(key,JSON.stringify(data));render(data.notes)};
     return {
       uid:'preview',
-      listen(){render(read().notes)},
+      listen(){
+        render(read().notes);
+        displayHearts(read().hearts||0);
+        window.addEventListener('storage',e=>{if(e.key===key)displayHearts(read().hearts||0)});
+      },
+      async addHeart(){
+        const data=read();
+        data.hearts=(data.hearts||0)+1;
+        localStorage.setItem(key,JSON.stringify(data));
+        displayHearts(data.hearts);
+      },
       readAttendance:async()=>read().attendance,
-      async attend(name,side){save({...read(),attendance:{name,side,createdAt:Date.now()}})},
+      async attend(name,side,companions){save({...read(),attendance:{name,side,companions,createdAt:Date.now()}})},
       async send(name,text,privateNote){
         const data = read();
         const list=privateNote ? (data.privateNotes ??= []) : data.notes; list.unshift({id:String(Date.now()),uid:'preview',name,text,createdAt:Date.now()});
@@ -36,9 +89,14 @@
     await login.authStateReady();
     const {uid} = login.currentUser || (await auth.signInAnonymously(login)).user;
     const store = f.getFirestore(firebase), book = f.collection(store,'guestbook'), locked = f.collection(store,'privateGuestbook');
+    const hearts=f.doc(store,'statistics','hearts');
     return {
       uid,
+      addHeart(){return f.setDoc(hearts,{count:f.increment(1)},{merge:true})},
       listen(){
+        f.onSnapshot(hearts,{includeMetadataChanges:true},snap=>{
+          if(!snap.metadata.hasPendingWrites && !snap.metadata.fromCache)displayHearts(snap.data()?.count||0);
+        },()=>{heartStatus.textContent='하트 집계를 불러오지 못했어요.'});
         f.onSnapshot(f.query(book,f.orderBy('createdAt','desc')), {includeMetadataChanges:true}, snap=>{
           if (!snap.metadata.hasPendingWrites && !snap.metadata.fromCache)
             render(snap.docs.map(d=>({id:d.id,...d.data(),createdAt:d.data().createdAt.toMillis()})));
@@ -69,7 +127,7 @@
         });
       },
       async readAttendance(){return (await f.getDocFromServer(f.doc(store,'attendance',uid))).data()},
-      attend(name,side){return f.setDoc(f.doc(store,'attendance',uid),{name,side,createdAt:f.serverTimestamp()})},
+      attend(name,side,companions){return f.setDoc(f.doc(store,'attendance',uid),{name,side,...(companions?{companions}:{}),createdAt:f.serverTimestamp()})},
       send(name,text,privateNote){return f.addDoc(privateNote?locked:book,{uid,name,text,createdAt:f.serverTimestamp()})},
       async mine(){const result=await f.getDocs(f.query(locked,f.where('uid','==',uid)));return result.docs.map(d=>({id:d.id,...d.data(),createdAt:d.data().createdAt.toMillis()}))},
       remove(id,privateNote){return f.deleteDoc(f.doc(privateNote?locked:book,id))}
@@ -184,12 +242,15 @@
     return false;
   }
   const selected = side=>sides.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.side===side)));
+  const guests=get('companions');
+  for(let n=1;n<=5;n++)guests.add(new Option(n+'명',String(n)));
+  const thanks=n=>n?'본인 포함 '+(n+1)+'명, 참석해 주셔서 감사합니다.':'참석해 주셔서 감사합니다.';
   let attendanceRevision=0;
   const attendanceKey=api=>'jshj-20270424:rsvp:'+api.uid;
   function rememberAttendance(api,record){
     if(preview)return;
     try{
-      if(record)localStorage.setItem(attendanceKey(api),JSON.stringify({name:record.name,side:record.side}));
+      if(record)localStorage.setItem(attendanceKey(api),JSON.stringify({name:record.name,side:record.side,companions:record.companions||0}));
       else localStorage.removeItem(attendanceKey(api));
     }catch{} // Browser storage may be unavailable.
   }
@@ -202,8 +263,10 @@
       const name=valid?record.name:initialName;
       attendee.value=name;
       if(!customWriter)writer.value=name;
+      const previous=valid?record.companions||0:0;
+      guests.value=String(previous>5?0:previous);
       selected(valid?record.side:'');
-      answer.textContent=valid?'참석해 주셔서 감사합니다.':'이름을 쓰고 한 분을 누르면 참석이 전달돼요.';
+      answer.textContent=previous>5?'기존 동반 '+previous+'명 · 변경 시 최대 5명까지 선택해 주세요.':valid?thanks(previous):'이름을 쓰고 한 분을 누르면 참석이 전달돼요.';
     }
     if(!preview){
       try{show(JSON.parse(localStorage.getItem(attendanceKey(api))))}catch{}
@@ -227,22 +290,24 @@
   attendee.addEventListener('input',()=>{
     if(!customWriter) writer.value = attendee.value;
   });
+  guests.onchange=()=>{attendanceRevision++;selected('');answer.textContent='본인 포함 '+(Number(guests.value)+1)+'명 · 참석할 쪽을 눌러 주세요.'};
   attendee.oninput=()=>{attendanceRevision++;selected('');answer.textContent='이름을 쓰고 한 분을 누르면 참석이 전달돼요.'};
   for(const button of sides) button.onclick=async()=>{
     if(!filled(attendee)) return;
-    const name=attendee.value.trim(),side=button.dataset.side;
+    const name=attendee.value.trim(),side=button.dataset.side,companions=Number(guests.value);
+    guests.disabled=true;
     sides.forEach(b=>b.disabled=true);
     attendanceRevision++; attendee.readOnly=true;
     answer.textContent='참석을 전달하고 있어요.';
     try{
       const api=await connect();
-      await api.attend(name,side);
-      rememberAttendance(api,{name,side});
+      await api.attend(name,side,companions);
+      rememberAttendance(api,{name,side,companions});
       selected(side);
-      answer.textContent='참석해 주셔서 감사합니다.';
+      answer.textContent=thanks(companions);
       if(!writer.value) writer.value=name;
     }catch{answer.textContent='저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.'}
-    finally{attendee.readOnly=false;sides.forEach(b=>b.disabled=false)}
+    finally{guests.disabled=false;attendee.readOnly=false;sides.forEach(b=>b.disabled=false)}
   };
   const sealed = get('sealed'), manage = get('manageSealed'), dialog = get('privateDialog');
   const choices = [...form.querySelectorAll('[name=visibility]')];
@@ -281,6 +346,7 @@
     try{
       await (await connect()).send(writer.value.trim(),message.value.trim(),privateNote);
       message.value='';
+      deliver();
       state.textContent='따뜻한 마음이 두 사람에게 전해졌습니다.';
     }catch{state.textContent='저장하지 못했어요. 잠시 후 다시 시도해 주세요.'}
     finally{choices.forEach(input=>input.disabled=false);button.disabled=writer.readOnly=message.readOnly=false}

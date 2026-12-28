@@ -1,0 +1,29 @@
+/* Keep paper and ink paired when a browser remaps flat background colors.
+   Leave system high contrast and embedded map controls alone. */
+@media not (forced-colors: active) {
+  body { --surface:#edece5 }
+  .preparing #letterLoader { --surface:#fcf7ed }
+  .stage .spring { --surface:#fffaf1 }
+  .stage .print:not(.photo-slot) { --surface:#fffaf2 }
+  .stage .family-card { --surface:#242421 }
+  #letters section:not(.photo-date) { --surface:var(--sheet,#fff9ee) }
+  #letters section.mass { --surface:#fffbf1 }
+  #letters section.replies { --surface:#faf5e9 }
+  #letterForm,.note { --surface:#fffdf6 }
+  #privateDialog { --surface:#fcf6e8 }
+  #readLetter { --surface:#fffaf0 }
+  .travel-actions :is(#copy,#map) { --surface:#36583f }
+  #pickPhotos,#sendPhotos,.answer button,.send button,#closePrivate,#closeLetter { --surface:#445c49 }
+  .answer button:last-child { --surface:#995e52 }
+  #clearPhotos,#photoSender { --surface:#fffaf2 }
+  body,.preparing #letterLoader,.stage .spring,.stage .print:not(.photo-slot),.stage .family-card,
+  #letters section:not(.photo-date),#letterForm,.note,#privateDialog,#readLetter,
+  .travel-actions :is(#copy,#map),#pickPhotos,#sendPhotos,.answer button,.send button,
+  #closePrivate,#closeLetter,#clearPhotos,#photoSender {
+    background-image:linear-gradient(var(--surface),var(--surface));
+  }
+  #letters :is(input,textarea) { caret-color:currentColor }
+  #letters :is(button,a,input,textarea,h2,h3,p,small,label):not(#venueMap *) {
+    -webkit-text-fill-color:currentColor;
+  }
+}

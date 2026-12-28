@@ -13,7 +13,7 @@
     if (!window.naver?.maps?.Map) return;
     const maps = window.naver.maps;
     // https://www.songdocatholic.org/location-contact
-    const center = new maps.LatLng(37.371742,126.663646);
+    const center = new maps.LatLng(wedding.destination.lat,wedding.destination.lng);
     panel.hidden = false;
     const map = new maps.Map(panel,{center,zoom:16,zoomControl:true,
       zoomControlOptions:{style:maps.ZoomControlStyle.SMALL,position:maps.Position.TOP_RIGHT},

@@ -1,6 +1,24 @@
 <!doctype html>
 <html lang="ko">
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<meta name="supported-color-schemes" content="light">
+<meta name="theme-color" content="#edece5">
+<style>
+/* Advertise a site-defined palette to WebViews, but use light native controls in both modes. */
+:root,body,main,#letterLoader,#letters section,dialog,button,input,textarea,select,progress,svg,img{
+  color-scheme:light;
+  color-scheme:only light;
+}
+:root{background:#edece5}
+#letters :is(input,textarea)::placeholder{color:#776f65;opacity:1}
+@media (prefers-color-scheme:dark){
+  body{background-color:#edece5;color:#304936}
+  .stage .spring{background-color:#fffaf1}
+  .stage .print{background-color:#fffaf2}
+}
+</style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="오정석 ♥ 정혜정, 저희 결혼합니다">
 <meta property="og:description" content="2027년 4월 24일 토요일 오후 1시 · 인천가톨릭대학교 성 김대건 성당 대성전">
@@ -11,7 +29,7 @@
 <meta property="og:image:alt" content="오정석과 정혜정의 폴라로이드 웨딩 사진과 결혼 날짜 2027년 4월 24일">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://js-hj-our0424.github.io/20270424/wedding-preview.jpg">
-<meta name="color-scheme" content="only light">
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel='preload' href='GowunDodum-Invitation.ttf' as='font' type='font/ttf' crossorigin fetchpriority='high'>
 <script>
@@ -38,7 +56,7 @@
 @font-face{font-family:InvitationText;src:url('GowunDodum-Invitation.ttf') format('truetype');font-display:block}
 @font-face{font-family:GowunExtra;src:url('GowunDodum-Regular.ttf') format('truetype');font-display:swap}
 @font-face{font-family:NanumSeongSirCe;src:url("NanumSeongSirCe.woff") format("woff");font-display:block}
-:root{--page-unit:1vh;-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:only light;font-family:InvitationText,sans-serif;--pen:NanumSeongSirCe,InvitationText,sans-serif}
+:root{--page-unit:1vh;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-family:InvitationText,sans-serif;--pen:NanumSeongSirCe,InvitationText,sans-serif}
 button,input,textarea,select{font-family:inherit}
 #attendee:not(:placeholder-shown),.photoGift #photoSender:not(:placeholder-shown){font-family:InvitationText,GowunExtra,sans-serif}
 .lettering,#signature,.closing,.leaf,.pocket h1,#caption,#guestbook{font-family:var(--pen)}
@@ -124,7 +142,7 @@ html.preparing{overflow:hidden}
     if(finished)return;
     main()?.setAttribute('inert','');
     if(typeof wedding!=='undefined'){
-      const photos=[wedding.coverPhoto,wedding.calendarPhoto,...wedding.gallery.slice(0,16)];
+      const photos=[wedding.coverPhoto,wedding.calendarPhoto,...wedding.gallery.slice(0,16).map(item=>item?.src || item)];
       for(const src of new Set(photos.filter(Boolean)))jobs.push(preload(src));
     }
     let completed=0;
@@ -141,7 +159,7 @@ html.preparing{overflow:hidden}
 <link rel="stylesheet" href="calendar.css?v=6"><link rel="stylesheet" href="clock.css?v=7">
 
 <link rel="stylesheet" href="envelope.css?v=35">
-<link rel="stylesheet" href="letters.css?v=28"><link rel="stylesheet" href="gallery.css?v=2"><link rel="stylesheet" href="replies.css?v=7"><link rel="stylesheet" href="photo-gift.css?v=4"><main>
+<link rel="stylesheet" href="letters.css?v=29"><link rel="stylesheet" href="gallery.css?v=2"><link rel="stylesheet" href="replies.css?v=7"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=1"><link rel="stylesheet" href="keepsakes.css?v=2"><link rel="stylesheet" href="guest-tools.css?v=1"><main>
 <div id="letters"><div class="stack"><div id="intro">
  <div class="stage">
   <div class="spring" aria-hidden="true">
@@ -170,7 +188,7 @@ html.preparing{overflow:hidden}
    <div class="sides stock"></div>
    <div class="face stock"></div>
    <header>
-    <h1><span id="groom"></span> <i>&amp;</i> <span id="bride"></span></h1>
+    <div id="recipient" dir="auto"></div><h1><span id="groom"></span> <i>&amp;</i> <span id="bride"></span></h1>
    </header>
   </div>
   <div class="lid" aria-hidden="true">
@@ -186,6 +204,7 @@ html.preparing{overflow:hidden}
   <div id="calendar"></div>
   <div id="signature"></div>
   <div id="count" role="timer"><strong id="dday"></strong><div id="pages"></div><div id="caption"></div></div>
+  <div class="dateAction"><button id="saveDate" aria-haspopup="dialog">＋ 일정 저장</button></div>
 </section>
 <section class="location" aria-labelledby="directions">
   <h2 id="directions">오시는 길</h2>
@@ -200,9 +219,10 @@ html.preparing{overflow:hidden}
   </div>
   <div class="travel-actions">
     <button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3V15H5"/></svg>주소 복사</button>
-    <a id="map" target="_blank" rel="noopener" aria-label="네이버 지도에서 주소를 검색해 길찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10 21 3 14 22 11 13Z M11 13 21 3"/></svg>길찾기</a>
+    <button id="map" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10 21 3 14 22 11 13Z M11 13 21 3"/></svg>길찾기</button>
     <output id="status"></output>
   </div>
+  <button type="button" id="contactUs" hidden aria-haspopup="dialog">신랑 · 신부 · 혼주 연락하기</button>
   <div class="transit">
     <div>
       <h3><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 11H19M8 15h1m6 0h1M9 18l-4 4m10-4 4 4M9 6h6"/></svg>지하철</h3>
@@ -217,6 +237,10 @@ html.preparing{overflow:hidden}
       <h3><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="3"/><path d="M2 13h20M8 5v8m7-8v8"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>시외버스</h3>
       <p>인강여객 M6405번 · 서초역, 강남역, 양재역 승차</p>
       <p>인천경제자유구역 앞 하차 후 미추홀공원을 지나 도보 800m</p>
+    </div>
+    <div>
+      <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l2-6h12l2 6M3 10h18v8H3zM5 18v3m14-3v3M6 14h2m8 0h2M2 9h2m16 0h2"/></svg>자차</h3>
+      <p>캠퍼스 내 무료 주차</p>
     </div>
   </div>
 </section>
@@ -245,7 +269,9 @@ html.preparing{overflow:hidden}
 </section>
 <section class="replies" aria-label="참석 여부와 방명록">
   <div id="rsvp">
-    <h2>참석 여부 전달</h2>
+    <div class="attendanceHead"><h2>참석 여부 전달</h2>
+      <label>동반 <select id="companions" aria-label="동반 인원 (본인 제외)"><option value="0">없음</option></select></label>
+    </div>
     <div class="answer">
       <input id="attendee" maxlength="30" required placeholder="성함" aria-label="참석자 성함" autocomplete="name">
       <button type="button" data-side="정석">정석</button>
@@ -274,6 +300,10 @@ html.preparing{overflow:hidden}
       <button id="nextMail" aria-label="다음 편지 목록" hidden>〉</button>
     </div>
     <dialog id="readLetter" aria-label="받은 편지"><strong></strong><p></p><button id="closeLetter">닫기</button></dialog><div id="mailBox"><div id="notes"></div></div>
+    <div class="cheers">
+      <button type="button" id="heartButton"><span aria-hidden="true">♥</span> 축하 하트 보내기 <b id="heartCount">–</b></button>
+      <div role="status" id="heartStatus"></div>
+    </div>
     <p id="storageNote" hidden>미리보기 · 이 브라우저에만 저장돼요.</p>
   </div>
 </section>
@@ -308,6 +338,14 @@ html.preparing{overflow:hidden}
   </div>
 </section>
 </div></div></main>
+<button id="piano" type="button" hidden aria-label="배경음악 재생" aria-pressed="false">♫</button>
+<div id="delivery" hidden aria-hidden="true">
+  <div class="postbox"><div class="slot"><div class="packet"><i></i></div></div><b>POST</b><span>♡</span></div>
+</div>
+<dialog id="guestTools" aria-labelledby="toolTitle">
+  <h2 id="toolTitle"></h2><p id="toolNote"></p><div id="toolOptions"></div>
+  <form method="dialog"><button>닫기</button></form>
+</dialog>
 <dialog id="viewer" aria-label="사진 크게 보기">
   <button type="button" aria-label="사진 닫기" autofocus></button>
 </dialog>
@@ -328,6 +366,7 @@ html.preparing{overflow:hidden}
   let previousName='';
   function greet(){
     const name=linkName() || '';
+    document.getElementById('recipient').textContent=name?'To. 소중한 '+name+'님께':'';
     heading.textContent=name ? '소중한 '+name+'님께' : '소중한 당신에게';
 
     for(const id of ['attendee','writer']){
@@ -340,7 +379,7 @@ html.preparing{overflow:hidden}
   greet();
 })();
 </script>
-<script src="wedding.js?v=19"></script>
+<script src="wedding.js?v=21"></script>
 <script>
 const el = id => document.getElementById(id);
 for(const item of document.querySelectorAll('.baptism')) item.textContent=wedding[item.dataset.name];
@@ -399,7 +438,7 @@ for(let i=0;i<total;i++){
   }
   el('calendar').append(cell);
 }
-el('mapPreview').href=el('map').href='https://map.naver.com/p/search/'+encodeURIComponent(wedding.address);
+el('mapPreview').href='https://map.naver.com/p/search/'+encodeURIComponent(wedding.address);
 let copyTimer;
 el('copy').onclick=async()=>{
   clearTimeout(copyTimer);
@@ -417,7 +456,7 @@ el('copy').onclick=async()=>{
   }
 };
 </script>
-<script src="envelope.js?v=25"></script><script src="celebration.js?v=6"></script><script src="gallery.js"></script><script src="handwriting.js?v=13"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=5"></script><script src="replies.js?v=14"></script></html>
+<script src="envelope.js?v=25"></script><script src="letters.js?v=2"></script><script src="celebration.js?v=8"></script><script src="gallery.js?v=2"></script><script src="handwriting.js?v=13"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=6"></script><script src="guest-tools.js?v=1"></script><script src="replies.js?v=17"></script></html>
 
 
 

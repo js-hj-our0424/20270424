@@ -1,7 +1,9 @@
 // 날짜와 시간은 한국 시간 기준입니다.
 const wedding = {
   // wwwroot 기준 사진 경로를 순서대로 최대 16개 입력합니다.
+  music: '', // wwwroot 안의 음원 파일 경로. 비워두면 재생 버튼 숨김
   gallery: [
+    // {src:'photos/01.jpg',date:'YYYY. MM. DD',comment:'사진에 남길 한 줄'},
     // 'photos/01.jpg', 'photos/02.jpg',
   ],
   naverMapClientId: 'w463s7a66p', // 네이버 클라우드 Maps의 공개 Client ID
@@ -15,6 +17,14 @@ const wedding = {
   brideBaptism: '클라라',
   date: '2027-04-24',
   time: '13:00',
+  durationMinutes: 60,
+  destination: {lat:37.371742, lng:126.663646, name:'인천가톨릭대학교 성 김대건 성당'},
+  // 공개에 동의한 번호만 입력하세요. 빈 번호는 표시하지 않습니다.
+  contacts: [
+    {label:'신랑 오정석',phone:''}, {label:'신부 정혜정',phone:''},
+    {label:'신랑 아버지 오삼룡',phone:''}, {label:'신랑 어머니 박인선',phone:''},
+    {label:'신부 어머니 정미향',phone:''}
+  ],
   venue: '인천 카톨릭 대학교 송도 국제 캠퍼스 성 김대건 성당 대성전',
   address: '인천광역시 연수구 송도문화로120번길 20 (송도동)',
   coverCaption: '각자의 세상에서 살아가던 두 사람이 어느 날 만나 평생의 짝꿍이 되기로 했습니다.\n앞으로 함께 만들어 갈 날들을 기대하며 여러분을 초대합니다.\n저희의 새로운 시작을 따뜻한 마음으로 축복해 주세요' // 첫 카드 하단 문구

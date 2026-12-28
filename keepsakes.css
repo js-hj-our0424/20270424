@@ -1,0 +1,30 @@
+#recipient{font:calc(var(--closed-width)*.048)/1.45 var(--pen);color:#78503d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6%}
+#recipient:empty{display:none}
+.pocket header:has(#recipient:not(:empty)){bottom:6%}
+#viewer button.polaroid{background:#fffaf1;color:#594333;display:flex;flex-direction:column;font:21px/1.32 var(--pen)}
+#viewer .polaroid img{flex:none;min-height:0}
+.memory{display:grid;align-content:center;flex:none;height:80px;width:100%;overflow:hidden;overflow-wrap:anywhere}
+.memory span:first-child:not(:only-child){font-size:16px;color:#875e48}
+.memory span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#piano{position:fixed;right:max(14px,calc(50% - 225px));top:calc(15px + env(safe-area-inset-top));z-index:30;width:42px;height:42px;border:1px solid #94735c66;border-radius:50%;background:#fffaf0ee;box-shadow:0 2px 10px #3c281326;color:#36583f;font-size:21px;cursor:pointer}
+#piano[aria-pressed=true]{color:white;background:#36583f}
+.cheers{margin:14px auto 0}
+#heartButton{position:relative;display:inline-flex;align-items:center;gap:9px;padding:7px 18px;border:1px solid #b8756059;border-radius:25px;background:#fffaf1;color:#764635;font:19px/1.4 var(--pen)}
+#heartButton span,#heartButton i{color:#bc5e55;font:22px/1 serif}
+#heartButton b{font-size:18px;font-weight:400;border-left:1px solid #ddc5b1;padding-left:10px}
+#heartButton i{position:absolute;left:18px;pointer-events:none;animation:blessing 1s ease-out forwards}
+@keyframes blessing{to{transform:translate(18px,-68px) rotate(16deg) scale(1.7);opacity:0}}
+#heartStatus:not(:empty){margin:8px auto;color:#814333;font-size:16px}
+#delivery{position:fixed;inset:0;z-index:2000;pointer-events:none;background:#37241230;animation:mailScene 2.4s both}
+@keyframes mailScene{0%,100%{opacity:0}12%,85%{opacity:1}}
+.postbox{position:absolute;top:53%;left:50%;transform:translateX(-50%);width:132px;height:122px;border-radius:46px 46px 12px 12px;background:linear-gradient(100deg,#aa4138,#d9624e 45%,#a23632);box-shadow:inset 0 4px 0 #ffbca266,0 6px 15px #35160255;color:#ffebbf;text-align:center}
+.postbox b{display:block;margin:62px 0 2px;font:14px Georgia;letter-spacing:4px}
+.postbox span{font:24px var(--pen)}
+.slot{position:absolute;bottom:calc(100% - 53px);left:14px;width:104px;height:220px;overflow:hidden;background:linear-gradient(transparent calc(100% - 12px),#49201a 0);border-bottom:2px solid #ed9982;perspective:500px}
+.packet{position:absolute;width:86px;height:52px;bottom:0;left:9px;background:#fff4dc;animation:mailDrop 2.4s both}
+.packet:before,.packet:after{content:"";position:absolute;inset:0;transform-origin:top;background:#f7dfbd;animation:foldLetter 2.4s both;clip-path:polygon(0 0,100% 0,50% 70%)}
+.packet:after{background:#ffebce;transform-origin:bottom;clip-path:polygon(0 100%,50% 40%,100% 100%)}
+.packet i{position:absolute;top:22px;left:36px;width:15px;height:15px;border-radius:50%;background:#bf5848;border:2px double #f3a799;z-index:1;animation:sealLetter 2.4s both}
+@keyframes foldLetter{0%,16%{transform:rotateX(180deg)}42%,100%{transform:rotateX(0)}}
+@keyframes sealLetter{0%,40%{opacity:0}48%,100%{opacity:1}}
+@keyframes mailDrop{0%,44%{transform:translateY(-98px)}58%{transform:translateY(-108px) rotate(-7deg)}80%,100%{transform:translateY(58px)}}

@@ -9,28 +9,43 @@
     tile.type = 'button';
     tile.setAttribute('aria-label','사진 '+(i+1)+' 크게 보기');
     tile.setAttribute('aria-haspopup','dialog');
-    const src = wedding.gallery?.[i];
+    const entry = wedding.gallery?.[i];
+    const src = typeof entry==='string' ? entry : entry?.src;
     if (src) {
       const image = new Image();
       image.alt = '';
       image.onload = () => tile.append(image);
       image.src = src;
     }
-    tile.onclick = () => openPhoto(tile);
+    tile.onclick = () => openPhoto(tile,entry);
     grid.append(tile);
   }
 
-  function openPhoto(tile) {
+  function openPhoto(tile,entry) {
     if (dialog.open) return;
     selected = tile;
     const image = tile.querySelector('img');
     photo.replaceChildren();
-    if (image) photo.append(image.cloneNode());
+    photo.classList.toggle('polaroid',!!image);
+    if(image){
+      const caption=document.createElement('span');
+      caption.className='memory';
+      for(const value of [entry?.date,entry?.comment]){
+        if(!value)continue;
+        const line=document.createElement('span');
+        line.textContent=value;
+        caption.append(line);
+      }
+      photo.append(image.cloneNode(),caption);
+      photo.setAttribute('aria-label',[entry?.date,entry?.comment,'사진 닫기'].filter(Boolean).join(' · '));
+    }else photo.setAttribute('aria-label','사진 닫기');
     dialog.showModal();
     const rect = tile.getBoundingClientRect();
     const ratio = image ? image.naturalWidth/image.naturalHeight : .75;
-    const width = Math.min(dialog.clientWidth*.91,dialog.clientHeight*.86*ratio,960);
-    const height = width/ratio;
+    const border=image?12:0;
+    const foot=image?80:0;
+    const width=Math.min(dialog.clientWidth*.91,(dialog.clientHeight*.93-foot-border)*ratio+2*border,720);
+    const height=(width-2*border)/ratio+border+foot;
     const px = n => n+'px';
     const timing = {
       duration:matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 460,
@@ -38,8 +53,8 @@
     };
     // Animate the crop window so the image keeps its original proportions.
     zoom = photo.animate([
-      {left:px(rect.left),top:px(rect.top),width:px(rect.width),height:px(rect.height)},
-      {left:px((dialog.clientWidth-width)/2),top:px((dialog.clientHeight-height)/2),
+      {padding:'0px',left:px(rect.left),top:px(rect.top),width:px(rect.width),height:px(rect.height)},
+      {padding:px(border)+' '+px(border)+' '+px(foot),left:px((dialog.clientWidth-width)/2),top:px((dialog.clientHeight-height)/2),
        width:px(width),height:px(height)}
     ],timing);
     shade = dialog.animate([
