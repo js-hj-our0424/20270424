@@ -30,12 +30,13 @@
 .mail-frame>div,.stock{position:absolute;inset:0}
 .stock{background:var(--paper)}
 /* Keep the ivory base in an image layer for browsers that recolor CSS gradients. */
-.mail-frame .stock{background:url("paper.svg") center/100% 100% no-repeat}
-.mail-frame .back,.unsealed .flap{filter:brightness(.92)}
-.mail-frame .sides{filter:brightness(.965)}
-.mail-frame .face{filter:drop-shadow(0 -1px 2px #66401b44)}
-.pocket h1{-webkit-text-fill-color:#775845}
-.pocket i{-webkit-text-fill-color:#be6447}
+.mail-frame .stock{background:url("paper.svg?v=2") center/100% 100% no-repeat}
+.mail-frame .back,.unsealed .flap{filter:brightness(.72)}
+.mail-frame .sides{filter:brightness(.82)}
+.mail-frame .face{filter:drop-shadow(0 -1px 2px #061e1777)}
+.pocket #recipient{color:#f6dfb5;-webkit-text-fill-color:#f6dfb5}
+.pocket h1{-webkit-text-fill-color:#fff3d9}
+.pocket i{-webkit-text-fill-color:#efc989}
 .stock::after{content:"";position:absolute;inset:0;background:url(grain.svg);mix-blend-mode:multiply;opacity:.21}
 .back{--paper:linear-gradient(#e6d4bc,#f6ecdf);}
 .portrait{
@@ -71,9 +72,9 @@
 /* The front seam meets the two side folds beneath the seal. */
 .face{clip-path:polygon(0 73%,43% 52%,46% 51%,50% 50.6%,54% 51%,57% 52%,100% 73%,100% 100%,0 100%);
  background:linear-gradient(150deg,#e3cdb0 39%,#fff4e4 59%,#fff8ee)}
-.pocket header{position:absolute;bottom:9%;width:100%;color:#775845;opacity:var(--fade);font-size:min(4cqw,3.4cqh);line-height:1.6;text-shadow:0 1px white}
+.pocket header{position:absolute;bottom:9%;width:100%;color:#fff3d9;opacity:var(--fade);font-size:min(4cqw,3.4cqh);line-height:1.6;text-shadow:0 1px 2px #071d18}
 .pocket h1{font-size:calc(var(--closed-width) * .06);line-height:1.4;margin:0}
-.lid{transform-origin:50% 0;transform:perspective(1700px) rotateX(var(--turn));filter:drop-shadow(0 4px 6px #724b2438)}
+.lid{transform-origin:50% 0;transform:perspective(1700px) rotateX(var(--turn));filter:drop-shadow(0 4px 6px #031b1599)}
 .flap{--paper:linear-gradient(165deg,#fffaf1,#ffefdb 55%);clip-path:polygon(0 0,100% 0,100% 19%,54% 55%,46% 55%,0 19%)}
 .mail-frame .wax{
   position:absolute;z-index:3;pointer-events:none;
@@ -127,6 +128,6 @@
 @container (max-height:400px){.openHint svg{margin-top:0;width:12px}}
 .stage[data-open] .spring,.stage[data-open] .openHint{visibility:hidden}
 .stage[data-open] .spring::after,.stage[data-open] .petal,.stage[data-open] .petal::before,.stage[data-open] .openHint svg{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){.spring,.openHint{display:none}}
+@media(prefers-reduced-motion:reduce){.petal,.openHint svg{animation:none}}
 .petal:nth-child(even)::before{animation-direction:alternate-reverse;animation-duration:3.9s}
 .stage[data-open] .spring{display:none}

@@ -21,7 +21,9 @@ const wedding = {
   destination: {lat:37.371742, lng:126.663646, name:'인천가톨릭대학교 성 김대건 성당'},
   // 공개에 동의한 번호만 입력하세요. 빈 번호는 표시하지 않습니다.
   contacts: [
-    {label:'신랑 오정석',phone:''}, {label:'신부 정혜정',phone:''},
+    // 공개용 연락처와 축의금 계좌 정보를 입력하세요.
+    {role:'groom',label:'신랑 오정석',phone:'010-9872-7209',bank:'새마을금고',account:'9003302310754',holder:'오정석'},
+    {role:'bride',label:'신부 정혜정',phone:'010-6384-4829',bank:'신한은행',account:'110502230691',holder:'정혜정'},
     {label:'신랑 아버지 오삼룡',phone:''}, {label:'신랑 어머니 박인선',phone:''},
     {label:'신부 어머니 정미향',phone:''}
   ],

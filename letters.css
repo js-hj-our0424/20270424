@@ -88,12 +88,72 @@
 #guestbook{font-size:clamp(18px,5vw,21px)}
 #guestbook :is(#bookState,#storageNote,.mailNav){font-size:17px}
 
-/* Later sheets cover earlier ones in normal document order. */
-#letters .stack{position:relative;isolation:isolate;overflow-x:clip}
-@media (prefers-reduced-motion:no-preference){
-  #letters .stack > #intro{position:relative;z-index:0}
-  #letters .stack > section{
-    box-shadow:0 -1px 0 #fff8e9,0 -3px 0 -1px #c7bba7,0 -9px 24px #36241230;
-    border-radius:5px 5px 0 0;
-  }
+/* A single sheet occupies the space above the navigation bar. */
+html.tapBook,html.tapBook body{height:100%;overflow:hidden;overscroll-behavior:none}
+.tapBook #letters{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:min(480px,78vh);margin:auto}
+.tapBook #letters .stack{position:relative;isolation:isolate;overflow:hidden;flex:1;min-height:0;touch-action:pinch-zoom;--page-unit:calc((100vh - 46px)/100);--page-unit:calc((100dvh - 46px - env(safe-area-inset-bottom,0px))/100)}
+.tapBook #letters .stack > :is(section,#intro){
+  position:absolute;top:0;left:0;width:100%;min-height:100%;margin:0;
+  transform-origin:top center;scale:var(--fit,1);box-shadow:0 -5px 23px #3f251d42;
+}
+.tapBook #letters .stack > :not(.shown){display:none}
+.tapBook #intro,.tapBook #intro .stage{position:relative;height:100%}
+.tapBook #letters section.location{padding:26px 7%}
+.tapBook #letters .transit{margin-top:1.7vh;gap:1.2vh}
+.tapBook #letters .map-area{height:clamp(92px,calc(19 * var(--page-unit)),190px)}
+.tapBook #letters section.mass{padding:30px 9%}
+.tapBook #letters #massOrder li{padding-block:7px}
+.tapBook #letters section.replies{padding-block:10px 24px}
+.tapBook #letters #mailBox{height:clamp(85px,calc(25 * var(--page-unit)),280px)}
+.tapBook #letters #guestbook{padding-top:12px}
+.tapBook #letters section.closing{padding-block:34px}
+#sheetNav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:#fffaf0;color:#50644d;
+ height:calc(46px + env(safe-area-inset-bottom,0px));padding:0 10px env(safe-area-inset-bottom,0px);border-top:1px solid #cbbda888;font:16px var(--pen);flex:none}
+#sheetNav button{height:44px;font:18px var(--pen);color:#385440;background:none;border:0;cursor:pointer;touch-action:manipulation}
+#sheetNav button:disabled{visibility:hidden}
+#prevSheet{text-align:left}
+#nextSheet{text-align:right}
+#sheetNumber{letter-spacing:.08em}
+@media(max-height:730px){
+  .tapBook #letters .transit{margin-top:10px;gap:6px}
+  .tapBook #letters #massOrder li{padding-block:5px}
+  .tapBook #letters .photo-date #month{font-size:10cqw}
+  .tapBook #letters section.replies{padding-block:4px 16px}
+}
+@media(max-height:730px){
+  .tapBook #letters #massTitle{font-size:22px;margin:0 0 8px}
+  .tapBook #letters #massOrder{font-size:14px}
+  .tapBook #letters #massOrder li{line-height:1.27}
+  .tapBook #letters #massOrder h3,.tapBook #letters #massOrder li::before{font-size:16px}
+  .tapBook #letters #massOrder p{font-size:14px}
+  .tapBook .massGuide{padding-top:8px}
+  .tapBook #letters section.location{padding:22px 7%}
+  .tapBook #letters .transit h3{font-size:15px;margin:0}
+  .tapBook #letters .transit p{line-height:1.28;text-wrap:pretty}
+  .tapBook #letters #dateline{padding-top:2cqw;font-size:16px}
+  .tapBook #letters #calendar{width:58cqw}
+  .tapBook #letters #signature{margin-top:2cqw}
+}
+@media(max-height:620px){
+  .tapBook #letters #mailBox{height:90px}
+  .tapBook #letters .mailNav:not(:has(button:not([hidden]))){display:none}
+}
+
+#letters .draft.gifts{padding:5vh 6%;justify-content:center}
+#giftDetails{width:100%;max-width:390px;margin:16px auto;text-align:center}
+#giftDetails article{padding:20px 8px;border-top:1px solid #b39b774d}
+#giftDetails h3{margin:0 0 12px;color:#34523d;font:24px var(--pen)}
+#giftDetails p{font:16px/1.5 InvitationText,sans-serif;color:#5f5044;overflow-wrap:anywhere;margin:8px 0;user-select:text;-webkit-user-select:text}
+#giftDetails div{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+#giftDetails a,#giftDetails button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 clamp(5px,2vw,11px);border:1px solid #49644f;border-radius:9px;color:#34523d;background:#fffaf1;font:16px InvitationText,sans-serif;cursor:pointer;text-decoration:none}
+#giftDetails button{color:white;background:#405f49}
+
+#giftDetails output{display:block;min-height:22px;margin-top:6px;color:#34523d;font:14px/22px InvitationText,sans-serif}
+#giftDetails output strong{display:block}
+#giftDetails output strong{font:20px/1.5 InvitationText,sans-serif; -webkit-user-select:all;user-select:all}
+
+#giftDetails svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+@media(max-width:360px){
+  #giftDetails div{gap:5px}
+  #giftDetails a,#giftDetails button{font-size:14px;padding:0 5px}
 }

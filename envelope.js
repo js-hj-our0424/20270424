@@ -46,10 +46,10 @@
   const frame = stage.querySelector('.mail-frame');
   const wax = frame.querySelector('.wax');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let previous, pending=false;
+  let progress=0;
   function render(p){
     const height=stage.clientHeight;
-    const rect=frame.getBoundingClientRect();
+    const rect={width:frame.offsetWidth,height:frame.offsetHeight};
     const gap = (height-rect.height)/2;
     // Lift one edge before releasing the seal from the flap.
     const peel = ease(p/.105);
@@ -91,23 +91,21 @@
       stage.dispatchEvent(new Event('coverchange'));
     }
   }
-  function update(){
-    pending=false;
-    const distance=intro.offsetHeight-stage.offsetHeight;
-    const travel=reduced.matches || distance<=0 ? 1 :
-      Math.max(0,Math.min(1,-intro.getBoundingClientRect().top/distance));
-    // Reserve the last third of the gesture for gently expanding the open card.
-    const p=travel<.68 ? travel*.78/.68 : .78+(travel-.68)*.22/.32;
-    if(previous===p) return;
-    previous=p;
-    render(p);
+  function refresh(){
+    if(stage.clientHeight)render(progress);
   }
-  function schedule(){
-    if(!pending){pending=true;requestAnimationFrame(update)}
-  }
-  window.addEventListener('scroll',schedule,{passive:true});
-  window.addEventListener('pageshow',schedule);
-  reduced.addEventListener('change',schedule);
-  new ResizeObserver(()=>{previous=undefined;schedule()}).observe(stage);
-  update();
+  window.setEnvelopeOpen=open=>new Promise(resolve=>{
+    const from=progress,to=open?1:0;
+    const start=performance.now();
+    function tick(now){
+      const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/(open?1100:760)));
+      progress=from+(to-from)*t;
+      refresh();
+      if(t<1)requestAnimationFrame(tick);
+      else resolve();
+    }
+    tick(start);
+  });
+  new ResizeObserver(refresh).observe(stage);
+  refresh();
 })();

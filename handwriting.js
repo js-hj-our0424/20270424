@@ -58,14 +58,5 @@
     [page.querySelector('.chosen .arrow path:last-child'),75],
     [page.querySelector('.chosen .ring path'),300]
   ]);
-  function checkCalendar(){
-    const rect=signature.getBoundingClientRect();
-    if(page.getBoundingClientRect().top>innerHeight*.18 || rect.top<0 || rect.bottom>innerHeight) return;
-    calendar(true);
-    window.removeEventListener('scroll',checkCalendar);
-    window.removeEventListener('resize',checkCalendar);
-  }
-  window.addEventListener('scroll',checkCalendar,{passive:true});
-  window.addEventListener('resize',checkCalendar);
-  checkCalendar();
+  page.addEventListener('sheetshown',()=>calendar(true),{once:true});
 })();
