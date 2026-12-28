@@ -1,8 +1,5 @@
 #letters #count{padding-bottom:10px}
-#saveDate,#contactUs,#guestTools button,#toolOptions a{border:1px solid #ae9879a6;border-radius:7px;cursor:pointer;font:16px/1.4 InvitationText,sans-serif;color:#34523d;background:#fffaf0;padding:9px 15px;text-decoration:none}
-#saveDate{align-self:center;position:relative;margin:0 auto max(20px,env(safe-area-inset-bottom));border-color:#fff9eccc;background:#27211fb3;color:#fff9ec;border-radius:24px}
-.dateAction{background:#101710a6;padding-top:3px}
-#contactUs{margin-top:12px}
+#guestTools button,#toolOptions a{border:1px solid #ae9879a6;border-radius:7px;cursor:pointer;font:16px/1.4 InvitationText,sans-serif;color:#34523d;background:#fffaf0;padding:9px 15px;text-decoration:none}
 #guestTools{width:min(390px,92vw);padding:25px 20px 14px;color:#34523d;background:#fffaf1;border:1px solid #bfa88c;border-radius:16px;text-align:center;box-shadow:0 18px 50px #39281c30}
 #guestTools::backdrop{background:#241e186e;backdrop-filter:blur(5px)}
 #guestTools h2{font-size:24px;margin:0}

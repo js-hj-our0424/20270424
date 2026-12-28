@@ -24,21 +24,6 @@
     link('티맵','tmap://route?goalname='+dest+'&goalx='+lng+'&goaly='+lat);
     link('앱이 열리지 않으면 웹 지도로 보기',el('mapPreview').href).className='webFallback';
   };
-  const list=wedding.contacts.map(c=>({...c,phone:c.phone.replace(/[ ()-]/g,'')})).filter(c=>/^\+?\d{8,15}$/.test(c.phone));
-  el('contactUs').hidden=!list.length;
-  el('contactUs').onclick=()=>{
-    show('연락하기','전화 또는 문자를 선택해 주세요.');
-    for(const {label,phone} of list){
-      const row=document.createElement('div');
-      const title=document.createElement('span');
-      title.textContent=label;
-      row.append(title);
-      link('전화','tel:'+phone,row).setAttribute('aria-label',label+' 전화');
-      link('문자','sms:'+phone,row).setAttribute('aria-label',label+' 문자');
-      options.append(row);
-    }
-  };
-
   function add(parent,tag,text=''){
     const node=document.createElement(tag);
     node.textContent=text;
