@@ -36,16 +36,21 @@
         line.textContent=value;
         caption.append(line);
       }
-      photo.append(image.cloneNode(),caption);
+      const enlarged=image.cloneNode();
+      enlarged.style.objectPosition=entry?.position||'center';
+      photo.append(enlarged,caption);
       photo.setAttribute('aria-label',[entry?.date,entry?.comment,'사진 닫기'].filter(Boolean).join(' · '));
     }else photo.setAttribute('aria-label','사진 닫기');
     dialog.showModal();
     const rect = tile.getBoundingClientRect();
     const ratio = image ? image.naturalWidth/image.naturalHeight : .75;
-    const border=image?12:0;
-    const foot=image?80:0;
-    const width=Math.min(dialog.clientWidth*.91,(dialog.clientHeight*.93-foot-border)*ratio+2*border,720);
-    const height=(width-2*border)/ratio+border+foot;
+    const border=image?6:0;
+    const foot=image?(entry?.date?80:56):0;
+    const maxHeight=dialog.clientHeight*.94-foot-border;
+    const maxWidth=dialog.clientWidth-12-2*border;
+    const crop=entry?.portraitCrop && maxWidth<maxHeight;
+    const width=Math.min(maxWidth,maxHeight*ratio)+2*border;
+    const height=(crop?Math.min(maxHeight,maxWidth/.62):(width-2*border)/ratio)+border+foot;
     const px = n => n+'px';
     const timing = {
       duration:matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 460,
