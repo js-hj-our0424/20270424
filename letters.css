@@ -73,7 +73,7 @@
 #massOrder h3{margin:0;font-size:20px;font-weight:400;color:#374d3b}
 #massOrder p,.massGuide{font-size:clamp(16px,4.4vw,19px);color:#625448;margin:3px 0 0}
 .massGuide{font-family:var(--pen);border-top:1px solid #c5ad804d;width:100%;padding-top:16px;font-size:clamp(14px,3.85vw,17px);line-height:1.32;text-wrap:balance}
-.draft.gifts{--sheet:#fff5ea}
+.draft.gifts{--sheet:#fffaf0}
 
 #letters section.closing{--sheet:#faf4e8;padding:clamp(52px,calc(8 * var(--page-unit)),86px) 8%;min-height:calc(94 * var(--page-unit));container-type:inline-size}
 #letters section #closingTitle{font-family:var(--pen);font-size:clamp(23px,7cqw,31px);margin:5cqw 0 7cqw;}
