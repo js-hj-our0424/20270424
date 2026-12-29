@@ -14,9 +14,11 @@
     if (src) {
       const image = new Image();
       image.alt = '';
-      image.onload = () => tile.append(image);
+      image.draggable=false;
+      image.onload = () => {tile.append(image);tile.disabled=false};
       image.src = src;
     }
+    tile.disabled=true;
     tile.onclick = () => openPhoto(tile,entry);
     grid.append(tile);
   }
@@ -108,14 +110,23 @@
   dialog.addEventListener('pointerdown',e=>{
     swiped=false;
     origin=e.isPrimary?[e.clientX,e.clientY]:null;
+    if(origin&&e.target.hasPointerCapture!==undefined&&e.pointerId>=0)e.target.setPointerCapture(e.pointerId);
   });
-  dialog.addEventListener('pointercancel',()=>origin=null);
+  dialog.addEventListener('pointermove',e=>{
+    if(!origin||!e.isPrimary)return;
+    const dx=e.clientX-origin[0],dy=e.clientY-origin[1];
+    if(Math.abs(dx)>10)swiped=true;
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&Math.abs(dx)>Math.abs(dy))
+      photo.style.translate=dx*.8+'px 0';
+  });
+  dialog.addEventListener('pointercancel',()=>{origin=null;photo.style.translate=''});
   dialog.addEventListener('pointerup',e=>{
     if(!origin)return;
     const dx=e.clientX-origin[0],dy=e.clientY-origin[1];
     origin=null;
-    swiped=Math.hypot(dx,dy)>12;
-    if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy))change(dx<0?1:-1);
+    photo.style.translate='';
+    swiped=swiped||Math.hypot(dx,dy)>12;
+    if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy))change(dx<0?1:-1);
   });
   dialog.onkeydown=e=>{
     if(['ArrowLeft','ArrowRight'].includes(e.key)){

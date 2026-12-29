@@ -4,6 +4,7 @@ const wedding = {
   music: 'spring.mp3', // wwwroot 안의 음원 파일 경로. 비워두면 재생 버튼 숨김
   gallery: [
     {src:'sunset.jpg',comment:'테스트',position:'56% center',portraitCrop:true},
+    {src:'april.jpg'},
     // {src:'photos/01.jpg',date:'YYYY. MM. DD',comment:'사진에 남길 한 줄'},
     // 'photos/01.jpg', 'photos/02.jpg',
   ],
