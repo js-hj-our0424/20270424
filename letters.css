@@ -181,3 +181,6 @@ html.tapBook,html.tapBook body{height:100%;overflow:hidden;overscroll-behavior:n
 #sheetNav #piano[aria-pressed=true]{background:#e7eedf}
 #sheetNav #prevSheet{justify-self:start}
 #sheetNav #nextSheet{justify-self:end}
+
+/* Prepare map tiles at their real size before navigation. */
+.tapBook #letters .stack > .location:not(.shown){display:flex;visibility:hidden;pointer-events:none}

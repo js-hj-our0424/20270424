@@ -13,7 +13,10 @@
   const music=get('piano');
   if(wedding.music){
     const player=new Audio();
-    player.preload='none';
+    player.preload='auto';
+    window.musicReady=new Promise(done=>{
+      for(const event of ['canplay','error'])player.addEventListener(event,done,{once:true});
+    });
     player.loop=true;
     player.volume=.32;
     // Only start with a guest gesture; never restart after a manual pause.
@@ -49,8 +52,9 @@
     const save = data => {localStorage.setItem(key,JSON.stringify(data));render(data.notes)};
     return {
       uid:'preview',
-      listen(){
+      listen(ready){
         render(read().notes);
+        ready();
       },
       async cancelAttendance(){const data=read();delete data.attendance;save(data)},
       readAttendance:async()=>read().attendance,
@@ -75,11 +79,13 @@
     const store = f.getFirestore(firebase), book = f.collection(store,'guestbook'), locked = f.collection(store,'privateGuestbook');
     return {
       uid,
-      listen(){
+      listen(ready){
         f.onSnapshot(f.query(book,f.orderBy('createdAt','desc')), {includeMetadataChanges:true}, snap=>{
-          if (!snap.metadata.hasPendingWrites && !snap.metadata.fromCache)
+          if (!snap.metadata.hasPendingWrites && !snap.metadata.fromCache){
             render(snap.docs.map(d=>({id:d.id,...d.data(),createdAt:d.data().createdAt.toMillis()})));
-        },()=>{state.textContent='편지를 불러오지 못했어요. 새로고침해 주세요.'});
+            ready();
+          }
+        },()=>{ready();state.textContent='편지를 불러오지 못했어요. 새로고침해 주세요.'});
       },
       async uploadPart(item,sender,report){
         const {file,id,part,receipt}=item;
@@ -116,18 +122,18 @@
   function connect(){
     if (!connection) connection = (preview ? Promise.resolve(demo()) : cloud()).then(api=>{
       db = api;
-      restoreAttendance(api); db.listen();
+      api.restored=get('rsvp').hidden?Promise.resolve():restoreAttendance(api);
+      api.firstLetters=new Promise(done=>api.listen(done));
       return db;
     }).catch(error=>{connection=null;throw error});
     return connection;
   }
   if (preview) get('storageNote').hidden=false;
-  const observer = new IntersectionObserver(([entry])=>{
-    if(!entry.isIntersecting) return;
-    observer.disconnect();
-    connect().catch(()=>state.textContent='방명록에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
-  },{rootMargin:'300px'});
-  observer.observe(form);
+  // Retry on entry if initial authentication failed.
+  form.closest('.replies').addEventListener('sheetshown',()=>{
+    if(!connection)connect().catch(()=>state.textContent='방명록 연결을 확인해 주세요.');
+    fit();
+  });
   // Upload only. Never request a download URL or enumerate bucket objects.
   const files=get('giftFiles'), pick=get('pickPhotos'), send=get('sendPhotos');
   const sender=get('photoSender'), clear=get('clearPhotos'), selection=get('photoSelection');
@@ -245,6 +251,7 @@
       const valid=record && typeof record.name==='string' && record.name.trim() &&
         record.name.length<=30 && sides.some(b=>b.dataset.side===record.side);
       const name=valid?record.name:initialName;
+      window.prepareNameFonts(name);
       attendee.value=name;
       if(!customWriter)writer.value=name;
       const previous=valid?record.companions||0:0;
@@ -261,6 +268,7 @@
       rememberAttendance(api,record);
       show(record);
     }catch{} // Keep the confirmed local copy if reads are restricted or offline.
+    await window.prepareNameFonts(attendee.value);
   }
   window.addEventListener('hashchange',()=>{
     attendanceRevision++;
@@ -415,7 +423,7 @@
     const overflow=entries.length>capacity;
     pause.hidden=prev.hidden=next.hidden=!overflow;
     pause.textContent=paused?'재생':'멈춤';
-    if(overflow && !paused && !moving && !document.hidden && !reader.open && !dialog.open && !notes.matches(':focus-within'))
+    if(box.clientHeight && overflow && !paused && !moving && !document.hidden && !reader.open && !dialog.open && !notes.matches(':focus-within'))
       timer=setTimeout(()=>slide(1),3000);
   }
   function slide(step){
@@ -442,4 +450,13 @@
   notes.addEventListener('focusout',()=>setTimeout(schedule,0));
   new ResizeObserver(fit).observe(box);
   document.addEventListener('visibilitychange',schedule);
+  const startup=connect();
+  window.attendanceReady=startup.then(api=>api.restored).catch(()=>{});
+  window.guestbookReady=startup.then(async api=>{
+    await api.firstLetters;
+    if(entries.length&&document.fonts){
+      const sample=entries.slice(0,8).map(x=>x.name+x.text).join('');
+      await document.fonts.load('18px NanumSeongSirCe',sample);
+    }
+  }).catch(()=>{});
 })();

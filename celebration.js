@@ -56,6 +56,7 @@
   const request = visit.then(count=>{
     if (Number.isSafeInteger(count) && count>0) views=count;
   }).catch(error=>console.warn('조회 수를 저장하지 못했습니다.',error));
+  window.viewsReady=request;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');

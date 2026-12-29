@@ -31,6 +31,11 @@
 <meta name="twitter:image" content="https://js-hj-our0424.github.io/20270424/wedding-preview.jpg">
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="invite-pen.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="wedding.js?v=29" as="script">
+<link rel="preconnect" href="https://oapi.map.naver.com">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preload" href="spring-mailbox-watercolor.png" as="image">
 <link rel='preload' href='invite-body.woff' as='font' type='font/woff' crossorigin fetchpriority='high'>
 <script>
 (() => {
@@ -128,7 +133,10 @@ html.preparing{overflow:hidden}
   }
   root.classList.add('preparing');
   const timeout=setTimeout(release,5000);
+  const loadingImages=new Set();
   function preload(src){
+    if(loadingImages.has(src))return Promise.resolve();
+    loadingImages.add(src);
     const image=new Image();
     image.src=src;
     return image.decode();
@@ -144,8 +152,14 @@ html.preparing{overflow:hidden}
     main()?.setAttribute('inert','');
     if(typeof wedding!=='undefined'){
       const photos=[wedding.coverPhoto,wedding.calendarPhoto,...wedding.gallery.slice(0,16).map(item=>item?.src || item)];
-      for(const src of new Set(photos.filter(Boolean)))jobs.push(preload(src));
+      for(const src of photos)if(src&&!loadingImages.has(src))jobs.push(preload(src));
     }
+    jobs.push(window.prepareNameFonts(document.getElementById('attendee').value));
+    const optional=job=>Promise.race([job,new Promise(done=>setTimeout(done,2200))]);
+    for(const job of [window.guestbookReady,window.musicReady,window.mapReady,window.viewsReady]){
+      if(job)jobs.push(optional(job));
+    }
+    if(window.attendanceReady)jobs.push(window.attendanceReady);
     let completed=0;
     const track=()=>{bar.style.transform='scaleX('+(++completed/jobs.length)+')'};
     await Promise.all(jobs.map(job=>job.then(track,track)));
@@ -160,7 +174,7 @@ html.preparing{overflow:hidden}
 <link rel="stylesheet" href="calendar.css?v=6"><link rel="stylesheet" href="clock.css?v=7">
 
 <link rel="stylesheet" href="envelope.css?v=38">
-<link rel="stylesheet" href="letters.css?v=38"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=7"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=1"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=3"><main>
+<link rel="stylesheet" href="letters.css?v=39"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=7"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=1"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=3"><main>
 <div id="letters"><div class="stack"><div id="intro">
  <div class="stage">
   <div class="spring" aria-hidden="true">
@@ -369,9 +383,19 @@ html.preparing{overflow:hidden}
       return name;
     } catch { return ''; }
   }
+  const nameFonts=new Map();
+  window.prepareNameFonts=name=>{
+    if(!name||!document.fonts)return Promise.resolve();
+    if(!nameFonts.has(name))nameFonts.set(name,Promise.allSettled([
+      document.fonts.load('20px InvitationText',name),
+      document.fonts.load('18px NanumSeongSirCe',name)
+    ]));
+    return nameFonts.get(name);
+  };
   let previousName='';
   function greet(){
     const name=linkName() || '';
+    window.prepareNameFonts(name);
     document.getElementById('recipient').textContent=name?'To. 소중한 '+name+'님께':'';
     heading.textContent=name ? '소중한 '+name+'님께' : '소중한 당신에게';
 
@@ -385,7 +409,7 @@ html.preparing{overflow:hidden}
   greet();
 })();
 </script>
-<script src="wedding.js?v=28"></script>
+<script src="wedding.js?v=29"></script>
 <script>
 const el = id => document.getElementById(id);
 for(const item of document.querySelectorAll('.baptism')) item.textContent=wedding[item.dataset.name];
@@ -462,7 +486,7 @@ el('copy').onclick=async()=>{
   }
 };
 </script>
-<script src="envelope.js?v=27"></script><script src="letters.js?v=5"></script><script src="celebration.js?v=8"></script><script src="gallery.js?v=5"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=6"></script><script src="guest-tools.js?v=7"></script><script src="replies.js?v=19"></script></html>
+<script src="envelope.js?v=27"></script><script src="letters.js?v=5"></script><script src="celebration.js?v=9"></script><script src="gallery.js?v=5"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=7"></script><script src="guest-tools.js?v=7"></script><script src="replies.js?v=21"></script></html>
 
 
 
