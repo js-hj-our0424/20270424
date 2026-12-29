@@ -15,6 +15,16 @@
     const player=new Audio();
     player.preload='none';
     player.loop=true;
+    player.volume=.32;
+    // Only start with a guest gesture; never restart after a manual pause.
+    function begin(e){
+      if(!e.isTrusted)return;
+      document.removeEventListener('click',begin,true);
+      document.removeEventListener('touchend',begin,true);
+      if(!music.contains(e.target))player.play().catch(sync);
+    }
+    document.addEventListener('click',begin,true);
+    document.addEventListener('touchend',begin,true);
     player.src=wedding.music;
     music.hidden=false;
     function sync(){
@@ -42,6 +52,7 @@
       listen(){
         render(read().notes);
       },
+      async cancelAttendance(){const data=read();delete data.attendance;save(data)},
       readAttendance:async()=>read().attendance,
       async attend(name,side,companions){save({...read(),attendance:{name,side,companions,createdAt:Date.now()}})},
       async send(name,text,privateNote){
@@ -94,6 +105,7 @@
           xhr.send(file.slice(part*partSize,(part+1)*partSize,'application/octet-stream'));
         });
       },
+      cancelAttendance(){return f.deleteDoc(f.doc(store,'attendance',uid))},
       async readAttendance(){return (await f.getDocFromServer(f.doc(store,'attendance',uid))).data()},
       attend(name,side,companions){return f.setDoc(f.doc(store,'attendance',uid),{name,side,...(companions?{companions}:{}),createdAt:f.serverTimestamp()})},
       send(name,text,privateNote){return f.addDoc(privateNote?locked:book,{uid,name,text,createdAt:f.serverTimestamp()})},
@@ -209,10 +221,14 @@
     field.setCustomValidity('');
     return false;
   }
-  const selected = side=>sides.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.side===side)));
+  const selected = side=>sides.forEach(b=>{
+    const active=b.dataset.side===side;
+    b.setAttribute('aria-pressed',String(active));
+    b.setAttribute('aria-label',b.dataset.side+(active?' 측 참석 취소':' 측 참석'));
+  });
   const guests=get('companions');
   for(let n=1;n<=5;n++)guests.add(new Option(n+'명',String(n)));
-  const thanks=n=>n?'본인 포함 '+(n+1)+'명, 참석해 주셔서 감사합니다.':'참석해 주셔서 감사합니다.';
+  const thanks=n=>(n?'총 '+(n+1)+'명 참석 · ':'감사합니다 · ')+'다시 누르면 취소돼요.';
   let attendanceRevision=0;
   const attendanceKey=api=>'jshj-20270424:rsvp:'+api.uid;
   function rememberAttendance(api,record){
@@ -262,19 +278,28 @@
   attendee.oninput=()=>{attendanceRevision++;selected('');answer.textContent='이름을 쓰고 한 분을 누르면 참석이 전달돼요.'};
   for(const button of sides) button.onclick=async()=>{
     if(!filled(attendee)) return;
+    const cancel=button.getAttribute('aria-pressed')==='true';
     const name=attendee.value.trim(),side=button.dataset.side,companions=Number(guests.value);
     guests.disabled=true;
     sides.forEach(b=>b.disabled=true);
     attendanceRevision++; attendee.readOnly=true;
-    answer.textContent='참석을 전달하고 있어요.';
+    answer.textContent=cancel?'참석을 취소하고 있어요.':'참석을 전달하고 있어요.';
     try{
       const api=await connect();
+      if(cancel){
+        await api.cancelAttendance();
+        rememberAttendance(api,null);
+        selected('');
+        guests.value='0';
+        answer.textContent='참석이 취소되었어요.';
+        return;
+      }
       await api.attend(name,side,companions);
       rememberAttendance(api,{name,side,companions});
       selected(side);
       answer.textContent=thanks(companions);
       if(!writer.value) writer.value=name;
-    }catch{answer.textContent='저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.'}
+    }catch{answer.textContent=cancel?'취소하지 못했어요. 기존 참석은 유지됩니다.':'저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.'}
     finally{guests.disabled=false;attendee.readOnly=false;sides.forEach(b=>b.disabled=false)}
   };
   const sealed = get('sealed'), manage = get('manageSealed'), dialog = get('privateDialog');

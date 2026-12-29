@@ -1,7 +1,7 @@
 // 날짜와 시간은 한국 시간 기준입니다.
 const wedding = {
   // wwwroot 기준 사진 경로를 순서대로 최대 16개 입력합니다.
-  music: '', // wwwroot 안의 음원 파일 경로. 비워두면 재생 버튼 숨김
+  music: 'spring.mp3', // wwwroot 안의 음원 파일 경로. 비워두면 재생 버튼 숨김
   gallery: [
     {src:'sunset.jpg',comment:'테스트',position:'56% center',portraitCrop:true},
     // {src:'photos/01.jpg',date:'YYYY. MM. DD',comment:'사진에 남길 한 줄'},

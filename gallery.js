@@ -21,8 +21,13 @@
     grid.append(tile);
   }
 
-  function openPhoto(tile,entry) {
-    if (dialog.open) return;
+  function openPhoto(tile,entry,shift=0) {
+    if (dialog.open && !shift) return;
+    if(shift){
+      selected.style.removeProperty('opacity');
+      zoom.cancel();
+      shade.cancel();
+    }
     selected = tile;
     const image = tile.querySelector('img');
     photo.replaceChildren();
@@ -41,7 +46,7 @@
       photo.append(enlarged,caption);
       photo.setAttribute('aria-label',[entry?.date,entry?.comment,'사진 닫기'].filter(Boolean).join(' · '));
     }else photo.setAttribute('aria-label','사진 닫기');
-    dialog.showModal();
+    if(!shift)dialog.showModal();
     const rect = tile.getBoundingClientRect();
     const ratio = image ? image.naturalWidth/image.naturalHeight : .75;
     const border=image?6:0;
@@ -66,6 +71,12 @@
       {backdropFilter:'blur(0px)',backgroundColor:'rgba(22,18,14,0)'},
       {backdropFilter:'blur(12px)',backgroundColor:'rgba(22,18,14,.56)'}
     ],timing);
+    if(shift){
+      zoom.finish();
+      shade.finish();
+      photo.animate([{transform:'translateX('+(shift*32)+'%)',opacity:.25},{transform:'none',opacity:1}],
+        {duration:timing.duration?270:0,easing:'ease-out'});
+    }
     tile.style.opacity = '0';
   }
 
@@ -86,7 +97,32 @@
     zoom.reverse();
     shade.reverse();
   }
-  dialog.onclick = closePhoto;
+  function change(step){
+    if(!selected||zoom.playbackRate<0)return;
+    const tiles=Array.from(grid.children).filter(t=>t.querySelector('img'));
+    if(tiles.length<2)return;
+    const tile=tiles[(tiles.indexOf(selected)+step+tiles.length)%tiles.length];
+    openPhoto(tile,wedding.gallery[Array.from(grid.children).indexOf(tile)],step);
+  }
+  let origin,swiped=false;
+  dialog.addEventListener('pointerdown',e=>{
+    swiped=false;
+    origin=e.isPrimary?[e.clientX,e.clientY]:null;
+  });
+  dialog.addEventListener('pointercancel',()=>origin=null);
+  dialog.addEventListener('pointerup',e=>{
+    if(!origin)return;
+    const dx=e.clientX-origin[0],dy=e.clientY-origin[1];
+    origin=null;
+    swiped=Math.hypot(dx,dy)>12;
+    if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy))change(dx<0?1:-1);
+  });
+  dialog.onkeydown=e=>{
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault();change(e.key==='ArrowLeft'?-1:1);
+    }
+  };
+  dialog.onclick=e=>{if(!swiped||!e.detail)closePhoto()};
   dialog.oncancel = event => {event.preventDefault();closePhoto()};
   window.addEventListener('orientationchange',finish);
 })();

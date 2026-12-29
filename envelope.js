@@ -94,11 +94,11 @@
   function refresh(){
     if(stage.clientHeight)render(progress);
   }
-  window.setEnvelopeOpen=open=>new Promise(resolve=>{
+  window.setEnvelopeOpen=(open,instant=false)=>new Promise(resolve=>{
     const from=progress,to=open?1:0;
     const start=performance.now();
     function tick(now){
-      const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/(open?1100:760)));
+      const t=instant||reduced.matches?1:Math.max(0,Math.min(1,(now-start)/(open?1100:760)));
       progress=from+(to-from)*t;
       refresh();
       if(t<1)requestAnimationFrame(tick);

@@ -157,3 +157,27 @@ html.tapBook,html.tapBook body{height:100%;overflow:hidden;overscroll-behavior:n
   #giftDetails div{gap:5px}
   #giftDetails a,#giftDetails button{font-size:14px;padding:0 5px}
 }
+
+.tapBook #letters [hidden]:is(#rsvp,.photoGift){display:none}
+#sheetNav #sheetNumber{padding:0 12px;min-width:98px}
+#sheetNumber::after{content:' ☰';font:13px sans-serif}
+#sheetNav #sheetNumber.highlight{color:#8e422f;font-weight:bold}
+#contents{box-sizing:border-box;width:min(88vw,362px);max-height:86dvh;overflow:auto;padding:15px 21px 24px;background:#fffaf0;border:1px solid #bda884;border-radius:16px;color:#214936;box-shadow:0 16px 45px #22160c44}
+#contents::backdrop{background:#23251d75;backdrop-filter:blur(5px)}
+#contents form,#jumpList button{display:flex;align-items:center}
+#contents h2{font:27px var(--pen);margin:6px auto 12px 4px}
+#contents button{color:inherit;background:none;border:0;cursor:pointer}
+#contents form button{width:44px;height:44px;font-size:24px}
+#jumpList button{width:100%;min-height:45px;padding:8px 5px;gap:12px;font:17px InvitationText,sans-serif;border-top:1px solid #dbccb5}
+#jumpList button[aria-current]{background:#e6eddf;border-radius:6px}
+#jumpList small{color:#83694e;font:17px var(--pen)}
+#jumpList em{font:14px InvitationText,sans-serif;border-radius:14px;background:#30553e;color:white;margin-left:auto;padding:3px 9px}
+#jumpList button:has(em){font-weight:bold}
+#letters section.featured h2::before{content:'✦';font:15px serif;margin-right:6px;color:#ab623a}
+#letters section.featured h2::after{content:'✦';font:15px serif;margin-left:6px;color:#ab623a}
+
+#sheetNav{position:relative}
+#sheetNav #piano{position:absolute;inset:2px auto auto calc(25% - 17px);width:40px;height:40px;font:20px sans-serif;color:#36583f;box-shadow:none}
+#sheetNav #piano[aria-pressed=true]{background:#e7eedf}
+#sheetNav #prevSheet{justify-self:start}
+#sheetNav #nextSheet{justify-self:end}

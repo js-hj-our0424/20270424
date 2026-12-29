@@ -160,7 +160,7 @@ html.preparing{overflow:hidden}
 <link rel="stylesheet" href="calendar.css?v=6"><link rel="stylesheet" href="clock.css?v=7">
 
 <link rel="stylesheet" href="envelope.css?v=38">
-<link rel="stylesheet" href="letters.css?v=35"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=7"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=1"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=3"><main>
+<link rel="stylesheet" href="letters.css?v=36"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=7"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=1"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=3"><main>
 <div id="letters"><div class="stack"><div id="intro">
  <div class="stage">
   <div class="spring" aria-hidden="true">
@@ -335,11 +335,16 @@ html.preparing{overflow:hidden}
 </div>
 <nav id="sheetNav" aria-label="편지지 이동">
   <button type="button" id="prevSheet" aria-label="이전 장">‹  이전</button>
-  <span id="sheetNumber" aria-live="polite"></span>
+  <button id="piano" type="button" hidden aria-label="배경음악 재생" aria-pressed="false">♫</button>
+  <button id="sheetNumber" type="button" aria-haspopup="dialog" aria-controls="contents"></button>
   <button type="button" id="nextSheet">다음  ›</button>
 </nav>
 </div></main>
-<button id="piano" type="button" hidden aria-label="배경음악 재생" aria-pressed="false">♫</button>
+<dialog id="contents" aria-labelledby="contentsTitle">
+  <form method="dialog"><h2 id="contentsTitle">편지 목차</h2><button aria-label="목차 닫기">×</button></form>
+  <div id="jumpList"></div>
+</dialog>
+
 <div id="delivery" hidden aria-hidden="true">
   <div class="postbox"><div class="slot"><div class="packet"><i></i></div></div><b>POST</b><span>♡</span></div>
 </div>
@@ -380,7 +385,7 @@ html.preparing{overflow:hidden}
   greet();
 })();
 </script>
-<script src="wedding.js?v=26"></script>
+<script src="wedding.js?v=27"></script>
 <script>
 const el = id => document.getElementById(id);
 for(const item of document.querySelectorAll('.baptism')) item.textContent=wedding[item.dataset.name];
@@ -457,7 +462,7 @@ el('copy').onclick=async()=>{
   }
 };
 </script>
-<script src="envelope.js?v=26"></script><script src="letters.js?v=4"></script><script src="celebration.js?v=8"></script><script src="gallery.js?v=3"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=6"></script><script src="guest-tools.js?v=7"></script><script src="replies.js?v=18"></script></html>
+<script src="envelope.js?v=27"></script><script src="letters.js?v=5"></script><script src="celebration.js?v=8"></script><script src="gallery.js?v=4"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=6"></script><script src="guest-tools.js?v=7"></script><script src="replies.js?v=19"></script></html>
 
 
 

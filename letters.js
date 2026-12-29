@@ -1,7 +1,45 @@
 (() => {
   const book=document.getElementById('letters');
   const stack=book.querySelector('.stack');
-  const sheets=Array.from(stack.children);
+  const all=Array.from(stack.children);
+  let sheets=all, phase;
+  const menu=document.getElementById('contents'), list=document.getElementById('jumpList');
+  const titles=['저희, 결혼합니다','결혼식 날짜','오시는 길','우리의 순간들','사진 선물하기','축하의 편지','혼배미사 순서','마음 전하실 곳','감사 편지'];
+  function refreshDay(){
+    const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+    const value=today<wedding.date?'before':today===wedding.date?'today':'after';
+    if(busy||phase===value)return;
+    const current=at(page);
+    phase=value;
+    sheets=all.filter(sheet=>phase!=='before'||!sheet.matches('.photoGift'));
+    if(page)page=sheets.indexOf(current)+1;
+    document.getElementById('rsvp').hidden=phase!=='before';
+    for(const sheet of all){
+      sheet.hidden=!sheets.includes(sheet);
+      sheet.classList.toggle('featured',phase==='today'?sheet.matches('.location,.mass,.photoGift'):phase==='after'&&sheet.matches('.closing,.photoGift'));
+    }
+    if(menu.open)buildMenu();
+    document.querySelector('.replies').setAttribute('aria-label',phase==='before'?'참석 여부와 방명록':'축하의 편지');
+    report();
+  }
+  function buildMenu(){
+    list.replaceChildren();
+    sheets.forEach((sheet,i)=>{
+      const button=document.createElement('button');
+      const num=document.createElement('small');
+      num.textContent=String(i+1).padStart(2,'0');
+      const title=sheet.matches('.replies')&&phase==='before'?'참석 여부 · 축하의 편지':titles[all.indexOf(sheet)];
+      button.append(num,title);
+      if(sheet.classList.contains('featured')){
+        const mark=document.createElement('em');
+        mark.textContent=phase==='today'?'오늘':'추천';
+        button.append(mark);
+      }
+      if(page===i+1)button.setAttribute('aria-current','page');
+      button.onclick=()=>{menu.close();if(page!==i+1)turn(i+1-page)};
+      list.append(button);
+    });
+  }
   const prev=document.getElementById('prevSheet'), next=document.getElementById('nextSheet');
   const status=document.getElementById('sheetNumber');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -19,6 +57,8 @@
     next.disabled=page===sheets.length;
     next.textContent=page===0?'편지 열기  ›':'다음  ›';
     status.textContent=page===0?'정석 & 혜정':page+' / '+sheets.length;
+    status.setAttribute('aria-label',status.textContent+' · 편지 목차 열기');
+    status.classList.toggle('highlight',phase!=='before');
     at(page).dispatchEvent(new Event('sheetshown'));
   }
   sheets.forEach((sheet,i)=>{
@@ -29,7 +69,9 @@
   const observer=new ResizeObserver(()=>sheets.forEach(fit));
   observer.observe(stack);
   sheets.forEach(sheet=>observer.observe(sheet));
-  report();
+  refreshDay();
+  setInterval(refreshDay,15000);
+  document.addEventListener('visibilitychange',refreshDay);
   window.addEventListener('pageshow',()=>sheets.forEach(fit));
   async function turn(direction){
     const target=page+direction;
@@ -66,6 +108,7 @@
         from.style.zIndex=to.style.zIndex='';
       }
       animations.forEach(a=>a.cancel());
+      if(page===0&&target>1)window.setEnvelopeOpen(true,true);
       page=target;
       busy=false;
       report();
@@ -116,7 +159,11 @@
     // The nearest edge determines the direction in a corner.
     turn(page===0||x+y>=1?1:-1);
   });
-  status.onclick=()=>turn(1);
+  status.onclick=()=>{
+    if(busy)return;
+    refreshDay();buildMenu();menu.showModal();
+  };
+  menu.onclick=e=>{if(e.target===menu)menu.close()};
   prev.onclick=()=>turn(-1);
   next.onclick=()=>turn(1);
   document.addEventListener('keydown',e=>{
