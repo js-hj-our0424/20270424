@@ -12,7 +12,16 @@
 #toolOptions>div a{padding:10px;font-size:15px}
 .attendanceHead,.attendanceHead label{display:flex;align-items:center;justify-content:space-between;gap:5px}
 .attendanceHead label{font-size:14px;white-space:nowrap}
-#companions{font:16px InvitationText,sans-serif;border:1px solid #cebea4;border-radius:6px;background:#fffaf0;color:#36583f;padding:4px}
+#guestSide,#headcount{font:16px InvitationText,sans-serif;border:1px solid #cebea4;border-radius:6px;background:#fffaf0;color:#36583f;padding:4px}
 #letters #rsvp{min-height:125px}
 #letters #rsvp h2{font-size:clamp(18px,5.6vw,25px)}
-@media(max-width:350px){.attendanceHead label{font-size:13px}#companions{padding:2px}#letters #rsvp h2{letter-spacing:0}}
+@media(max-width:350px){.attendanceHead label{font-size:13px}#headcount{padding:2px}#letters #rsvp h2{letter-spacing:0}}
+
+#rsvp .answer button{width:auto;min-width:23%;white-space:nowrap;padding-inline:.45em}
+#rsvp .answer input{min-width:0}
+
+#rsvp #guestSide{margin-left:auto}
+@media(max-width:390px){
+  #letters #rsvp .attendanceHead h2{font-size:clamp(15px,4.8vw,18px);white-space:nowrap}
+  #rsvp .attendanceHead select{font-size:14px;padding:3px 1px}
+}

@@ -2,7 +2,7 @@
   const get = id => document.getElementById(id);
   const attendee = get('attendee'), writer = get('writer'), message = get('message');
   const answer = get('answerState'), state = get('bookState'), form = get('letterForm');
-  const sides = [...document.querySelectorAll('#rsvp button')];
+  const responses = [...document.querySelectorAll('#rsvp button')];
   const box = get('mailBox'), notes = get('notes'), pause = get('pauseMail');
   const prev = get('prevMail'), next = get('nextMail');
   const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
@@ -128,7 +128,7 @@
       },
       async cancelAttendance(){const data=read();delete data.attendance;save(data)},
       readAttendance:async()=>read().attendance,
-      async attend(name,side,companions){save({...read(),attendance:{name,side,companions,createdAt:Date.now()}})},
+      async attend(name,side,status,headcount){save({...read(),attendance:{name,side,status,headcount,createdAt:Date.now()}})},
       async send(name,text,privateNote){
         const data = read();
         const list=privateNote ? (data.privateNotes ??= []) : data.notes; list.unshift({id:String(Date.now()),uid:'preview',name,text,createdAt:Date.now()});
@@ -183,7 +183,7 @@
       },
       cancelAttendance(){return f.deleteDoc(f.doc(store,'attendance',uid))},
       async readAttendance(){return (await f.getDocFromServer(f.doc(store,'attendance',uid))).data()},
-      attend(name,side,companions){return f.setDoc(f.doc(store,'attendance',uid),{name,side,...(companions?{companions}:{}),createdAt:f.serverTimestamp()})},
+      attend(name,side,status,headcount){return f.setDoc(f.doc(store,'attendance',uid),{name,side,status,headcount,createdAt:f.serverTimestamp()})},
       send(name,text,privateNote){return f.addDoc(privateNote?locked:book,{uid,name,text,createdAt:f.serverTimestamp()})},
       async mine(){const result=await f.getDocs(f.query(locked,f.where('uid','==',uid)));return result.docs.map(d=>({id:d.id,...d.data(),createdAt:d.data().createdAt.toMillis()}))},
       remove(id,privateNote){return f.deleteDoc(f.doc(privateNote?locked:book,id))}
@@ -297,20 +297,45 @@
     field.setCustomValidity('');
     return false;
   }
-  const selected = side=>sides.forEach(b=>{
-    const active=b.dataset.side===side;
+  const selected = status=>{
+    if(status==='불참석')guests.value='0';
+    else if(guests.value==='0')guests.value='1';
+    responses.forEach(b=>{
+    const active=b.dataset.status===status;
     b.setAttribute('aria-pressed',String(active));
-    b.setAttribute('aria-label',b.dataset.side+(active?' 측 참석 취소':' 측 참석'));
-  });
-  const guests=get('companions');
-  for(let n=1;n<=5;n++)guests.add(new Option(n+'명',String(n)));
-  const thanks=n=>(n?'총 '+(n+1)+'명 참석 · ':'감사합니다 · ')+'다시 누르면 취소돼요.';
+    b.setAttribute('aria-label',b.dataset.status+(active?' 응답 취소':''));
+    });
+  };
+  const guests=get('headcount'),guestSide=get('guestSide');
+  function linkedSide(){
+    const code=new URLSearchParams(location.hash.slice(1)).get('side');
+    return code==='g'?'정석':code==='b'?'혜정':'';
+  }
+  guestSide.value=linkedSide();
+  guestSide.onchange=()=>{
+    attendanceRevision++;
+    selected('');
+    answer.textContent='참석 여부를 눌러 변경 내용을 전달해 주세요.';
+  };
+  const absent=new Option('0명','0');
+  absent.hidden=absent.disabled=true;
+  guests.add(absent);
+  for(let n=2;n<=6;n++)guests.add(new Option(n+'명',String(n)));
+  const thanks=n=>(n?'본인 포함 '+n+'명 참석':'불참석')+' · 다시 누르면 응답이 취소돼요.';
+  function normalize(record){
+    if(!record)return null;
+    if(!record.status&&['정석','혜정'].includes(record.side)){
+      return {name:record.name,side:record.side,status:'참석',headcount:1+(record.companions||0)};
+    }
+    return record;
+  }
   let attendanceRevision=0;
   const attendanceKey=api=>'jshj-20270424:rsvp:'+api.uid;
   function rememberAttendance(api,record){
+    record=normalize(record);
     if(preview)return;
     try{
-      if(record)localStorage.setItem(attendanceKey(api),JSON.stringify({name:record.name,side:record.side,companions:record.companions||0}));
+      if(record)localStorage.setItem(attendanceKey(api),JSON.stringify({name:record.name,side:record.side,status:record.status,headcount:record.headcount}));
       else localStorage.removeItem(attendanceKey(api));
     }catch{} // Browser storage may be unavailable.
   }
@@ -318,16 +343,17 @@
     if(attendanceRevision)return;
     const initialName=attendee.value;
     function show(record){
+      record=normalize(record);
       const valid=record && typeof record.name==='string' && record.name.trim() &&
-        record.name.length<=30 && sides.some(b=>b.dataset.side===record.side);
+        record.name.length<=30 && (!initialName||initialName===record.name) && responses.some(b=>b.dataset.status===record.status);
       const name=valid?record.name:initialName;
+      guestSide.value=valid&&['정석','혜정'].includes(record.side)?record.side:linkedSide();
       window.prepareNameFonts(name);
       attendee.value=name;
       if(!customWriter)writer.value=name;
-      const previous=valid?record.companions||0:0;
-      guests.value=String(previous>5?0:previous);
-      selected(valid?record.side:'');
-      answer.textContent=previous>5?'기존 동반 '+previous+'명 · 변경 시 최대 5명까지 선택해 주세요.':valid?thanks(previous):'이름을 쓰고 한 분을 누르면 참석이 전달돼요.';
+      guests.value=String(valid&&record.headcount>0?record.headcount:1);
+      selected(valid?record.status:'');
+      answer.textContent=valid?thanks(record.headcount):'성함을 쓰고 참석 여부를 선택해 주세요.';
     }
     if(!preview){
       try{show(JSON.parse(localStorage.getItem(attendanceKey(api))))}catch{}
@@ -342,8 +368,10 @@
   }
   window.addEventListener('hashchange',()=>{
     attendanceRevision++;
+    guestSide.value=linkedSide();
+    guests.value='1';
     selected('');
-    answer.textContent='이름을 쓰고 한 분을 누르면 참석이 전달돼요.';
+    answer.textContent='성함을 쓰고 참석 여부를 선택해 주세요.';
   });
   let customWriter = false;
   writer.addEventListener('input',()=>{
@@ -352,33 +380,39 @@
   attendee.addEventListener('input',()=>{
     if(!customWriter) writer.value = attendee.value;
   });
-  guests.onchange=()=>{attendanceRevision++;selected('');answer.textContent='본인 포함 '+(Number(guests.value)+1)+'명 · 참석할 쪽을 눌러 주세요.'};
-  attendee.oninput=()=>{attendanceRevision++;selected('');answer.textContent='이름을 쓰고 한 분을 누르면 참석이 전달돼요.'};
-  for(const button of sides) button.onclick=async()=>{
+  guests.onchange=()=>{attendanceRevision++;selected('');answer.textContent='본인 포함 '+guests.value+'명 · 참석 여부를 선택해 주세요.'};
+  attendee.oninput=()=>{attendanceRevision++;selected('');answer.textContent='성함을 쓰고 참석 여부를 선택해 주세요.'};
+  for(const button of responses) button.onclick=async()=>{
     if(!filled(attendee)) return;
     const cancel=button.getAttribute('aria-pressed')==='true';
-    const name=attendee.value.trim(),side=button.dataset.side,companions=Number(guests.value);
-    guests.disabled=true;
-    sides.forEach(b=>b.disabled=true);
+    const side=guestSide.value;
+    if(!side&&!cancel){
+      answer.textContent='신랑 측 또는 신부 측을 선택해 주세요.';
+      guestSide.focus();
+      return;
+    }
+    const name=attendee.value.trim(),status=button.dataset.status,headcount=status==='참석'?Math.max(1,Number(guests.value)):0;
+    guestSide.disabled=guests.disabled=true;
+    responses.forEach(b=>b.disabled=true);
     attendanceRevision++; attendee.readOnly=true;
-    answer.textContent=cancel?'참석을 취소하고 있어요.':'참석을 전달하고 있어요.';
+    answer.textContent=cancel?'응답을 취소하고 있어요.':'응답을 전달하고 있어요.';
     try{
       const api=await connect();
       if(cancel){
         await api.cancelAttendance();
         rememberAttendance(api,null);
         selected('');
-        guests.value='0';
-        answer.textContent='참석이 취소되었어요.';
+        guests.value='1';
+        answer.textContent='응답이 취소되었어요.';
         return;
       }
-      await api.attend(name,side,companions);
-      rememberAttendance(api,{name,side,companions});
-      selected(side);
-      answer.textContent=thanks(companions);
+      await api.attend(name,side,status,headcount);
+      rememberAttendance(api,{name,side,status,headcount});
+      selected(status);
+      answer.textContent=thanks(headcount);
       if(!writer.value) writer.value=name;
-    }catch{answer.textContent=cancel?'취소하지 못했어요. 기존 참석은 유지됩니다.':'저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.'}
-    finally{guests.disabled=false;attendee.readOnly=false;sides.forEach(b=>b.disabled=false)}
+    }catch{answer.textContent=cancel?'취소하지 못했어요. 기존 응답은 유지됩니다.':'저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.'}
+    finally{guestSide.disabled=guests.disabled=false;attendee.readOnly=false;responses.forEach(b=>b.disabled=false)}
   };
   const sealed = get('sealed'), manage = get('manageSealed'), dialog = get('privateDialog');
   const choices = [...form.querySelectorAll('[name=visibility]')];

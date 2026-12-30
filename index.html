@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <meta charset="utf-8">
-<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#151d1b">
+<meta name="theme-color" content="#edece5">
 <meta name="color-scheme" content="light dark">
 <meta name="darkreader-lock">
 <meta name="supported-color-schemes" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme:light)" content="#edece5">
+
 <style>
 /* Light defaults, overridden by night.css. */
 :root,body,main,#letterLoader,#letters section,dialog,button,input,textarea,select,progress,svg,img{
@@ -14,11 +14,7 @@
 }
 :root{background:#edece5}
 #letters :is(input,textarea)::placeholder{color:#776f65;opacity:1}
-@media (prefers-color-scheme:dark){
-  body{background-color:#edece5;color:#304936}
-  .stage .spring{background-color:#fffaf1}
-  .stage .print{background-color:#fffaf2}
-}
+
 </style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="오정석 ♥ 정혜정, 저희 결혼합니다">
@@ -174,8 +170,9 @@ html.preparing{overflow:hidden}
 </script>
 <link rel="stylesheet" href="calendar.css?v=6"><link rel="stylesheet" href="clock.css?v=7">
 
-<link rel="stylesheet" href="envelope.css?v=38">
-<link rel="stylesheet" href="letters.css?v=41"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=7"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=2"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=3"><link rel="stylesheet" href="night.css?v=1">
+<link rel="stylesheet" href="envelope.css?v=39">
+<link rel="stylesheet" href="letters.css?v=42"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=7"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=2"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=5"><link id="nightStyle" rel="stylesheet" media="(prefers-color-scheme:dark)" href="night.css?v=4">
+<script src="theme.js?v=1"></script>
 <main>
 <div id="letters"><div class="stack"><div id="intro">
  <div class="stage">
@@ -262,37 +259,18 @@ html.preparing{overflow:hidden}
 
 
 
-<section class="gallery" aria-labelledby="galleryTitle">
-  <h2 id="galleryTitle">우리의 순간들</h2>
-  <div id="galleryGrid"></div>
-  <p>사진을 누르면 크게 볼 수 있어요</p>
-</section>
-<section class="photoGift" aria-labelledby="photoGiftTitle">
-  <h2 id="photoGiftTitle">여러분의 눈에 담긴 오늘</h2>
-  <p class="giftIntro">저희가 미처 보지 못한 순간들을<br>사진과 영상으로 선물해 주세요.</p>
-  <div class="photoEnvelope" aria-hidden="true"><span>♡</span></div>
-  <input type="file" id="giftFiles" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm,.mp4,.m4v,.mov,.webm" multiple hidden>
-  <button type="button" id="pickPhotos">사진 고르기</button>
-  <div id="photoSelection" hidden>
-    <label>보내는 분 <input id="photoSender" maxlength="30" placeholder="이름 (선택)"></label>
-
-    <button type="button" id="sendPhotos">두 사람에게 보내기</button>
-    <button type="button" id="clearPhotos">취소</button>
-    <progress id="photoProgress" aria-label="사진 전송률" max="1" value="0" hidden></progress>
-  </div>
-  <p id="photoResult" role="status"></p>
-</section>
 <section class="replies" aria-label="참석 여부와 방명록">
   <div id="rsvp">
     <div class="attendanceHead"><h2>참석 여부 전달</h2>
-      <label>동반 <select id="companions" aria-label="동반 인원 (본인 제외)"><option value="0">없음</option></select></label>
+      <select id="guestSide" aria-label="초대받은 쪽" required><option value="">측 선택</option><option value="정석">신랑 측</option><option value="혜정">신부 측</option></select>
+      <label>총 인원 <select id="headcount" aria-label="총 인원 (본인 포함)"><option value="1">1명</option></select></label>
     </div>
     <div class="answer">
       <input id="attendee" maxlength="30" required placeholder="성함" aria-label="참석자 성함" autocomplete="name">
-      <button type="button" data-side="정석">정석</button>
-      <button type="button" data-side="혜정">혜정</button>
+      <button type="button" data-status="참석">참석</button>
+      <button type="button" data-status="불참석">불참석</button>
     </div>
-    <p id="answerState" role="status">이름을 쓰고 한 분을 누르면 참석이 전달돼요.</p>
+    <p id="answerState" role="status">성함을 쓰고 참석 여부를 선택해 주세요.</p>
   </div>
   <div id="guestbook">
     <h2>축하의 편지</h2>
@@ -318,6 +296,26 @@ html.preparing{overflow:hidden}
     <p id="storageNote" hidden>미리보기 · 이 브라우저에만 저장돼요.</p>
   </div>
 </section>
+<section class="gallery" aria-labelledby="galleryTitle">
+  <h2 id="galleryTitle">우리의 순간들</h2>
+  <div id="galleryGrid"></div>
+  <p>사진을 누르면 크게 볼 수 있어요</p>
+</section>
+<section class="photoGift" aria-labelledby="photoGiftTitle">
+  <h2 id="photoGiftTitle">여러분의 눈에 담긴 오늘</h2>
+  <p class="giftIntro">저희가 미처 보지 못한 순간들을<br>사진과 영상으로 선물해 주세요.</p>
+  <div class="photoEnvelope" aria-hidden="true"><span>♡</span></div>
+  <input type="file" id="giftFiles" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm,.mp4,.m4v,.mov,.webm" multiple hidden>
+  <button type="button" id="pickPhotos">사진 고르기</button>
+  <div id="photoSelection" hidden>
+    <label>보내는 분 <input id="photoSender" maxlength="30" placeholder="이름 (선택)"></label>
+
+    <button type="button" id="sendPhotos">두 사람에게 보내기</button>
+    <button type="button" id="clearPhotos">취소</button>
+    <progress id="photoProgress" aria-label="사진 전송률" max="1" value="0" hidden></progress>
+  </div>
+  <p id="photoResult" role="status"></p>
+</section>
 <section class="mass" aria-labelledby="massTitle">
   <h2 id="massTitle">혼배미사 순서</h2>
   <ol id="massOrder">
@@ -342,9 +340,9 @@ html.preparing{overflow:hidden}
 <section class="closing" aria-labelledby="closingTitle">
   <h2 id="closingTitle" style="overflow-wrap:anywhere;max-width:100%">소중한 당신에게</h2>
   <div id="closingMessage">
-    <p>저희의 새로운 시작을 함께 기도해 주셔서 감사합니다.</p>
+    <p>저희의 새로운 시작을 함께해 주셔서 감사합니다.</p>
     <p>살아가며 마주할 수많은 날들 속에서도<br>오늘의 설렘과 감사한 마음을 잊지 않고<br>서로를 아끼며 예쁘게 살아가겠습니다.</p>
-    <p>저희에게 보내주신 따뜻한 기도가<br>여러분의 하루에도 행복으로 돌아가길 간절히 바랍니다.</p>
+    <p>저희에게 보내주신 따뜻한 마음이<br>여러분의 하루에도 행복으로 돌아가길 바랍니다.</p>
     <p>언제나 건강하시고 행복하세요.</p>
     <div id="farewell">
       <span class="thanks">사랑과 감사를 담아,</span>
@@ -358,6 +356,12 @@ html.preparing{overflow:hidden}
   <button type="button" id="prevSheet" aria-label="이전 장">‹  이전</button>
   <button id="piano" type="button" hidden aria-label="배경음악 재생" aria-pressed="false">♫</button>
   <button id="sheetNumber" type="button" aria-haspopup="dialog" aria-controls="contents"></button>
+  <button type="button" id="themeToggle" aria-label="다크모드로 전환">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path class="moon" d="M21 14a9.2 9.2 0 0 1-11-11A9.2 9.2 0 1 0 21 14Z"/>
+      <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+    </svg>
+  </button>
   <button type="button" id="nextSheet">다음  ›</button>
 </nav>
 </div></main>
@@ -380,8 +384,8 @@ html.preparing{overflow:hidden}
 (() => {
   const heading = document.getElementById('closingTitle');
   function linkName(){
-    const code = location.hash.match(/^#to=([A-Za-z0-9_-]{2,160})$/)?.[1];
-    if (!code) return;
+    const code = new URLSearchParams(location.hash.slice(1)).get('to');
+    if (!code || !/^[A-Za-z0-9_-]{2,160}$/.test(code)) return;
     try {
       const raw = atob(code.replaceAll('-','+').replaceAll('_','/'));
       const name = new TextDecoder('utf-8',{fatal:true})
@@ -493,7 +497,7 @@ el('copy').onclick=async()=>{
   }
 };
 </script>
-<script src="envelope.js?v=27"></script><script src="letters.js?v=6"></script><script src="celebration.js?v=9"></script><script src="gallery.js?v=5"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=7"></script><script src="guest-tools.js?v=8"></script><script src="replies.js?v=23"></script></html>
+<script src="envelope.js?v=27"></script><script src="letters.js?v=7"></script><script src="celebration.js?v=9"></script><script src="gallery.js?v=5"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=7"></script><script src="guest-tools.js?v=8"></script><script src="replies.js?v=25"></script></html>
 
 
 

@@ -131,3 +131,12 @@
 @media(prefers-reduced-motion:reduce){.petal,.openHint svg{animation:none}}
 .petal:nth-child(even)::before{animation-direction:alternate-reverse;animation-duration:3.9s}
 .stage[data-open] .spring{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .stage:not([data-open]) #coverCaption{opacity:0}
+  .stage[data-open] #coverCaption{animation:invitationRise 1.65s .18s both}
+  @keyframes invitationRise{
+    0%{opacity:0;transform:translateY(14px)}
+    72%{opacity:1;transform:translateY(-2px)}
+    100%{opacity:1;transform:translateY(0)}
+  }
+}

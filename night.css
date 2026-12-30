@@ -1,4 +1,4 @@
-@media (prefers-color-scheme:dark) and (forced-colors:none) {
+@media (forced-colors:none) {
   :root {
     --night:#151d1b;
     --leaf:#202f29;
@@ -8,9 +8,9 @@
     --sage:#bad3bc;
     --edge:#766e54;
     --soft:#e0ddcb;
-    color-scheme:dark;
+    color-scheme:only dark;
   }
-  body,main,#letterLoader,#letters section,dialog,button,input,textarea,select,progress{color-scheme:dark}
+  body,main,#letterLoader,#letters section,dialog,button,input,textarea,select,progress{color-scheme:only dark}
   html,body,.preparing #letterLoader,.stage .spring,.stage .family-card {
     --surface:var(--night);background:var(--night);color:var(--cream)
   }
@@ -37,7 +37,7 @@
   #guestTools p,#guestTools button,#toolOptions .webFallback,#contents button,#sheetNav button:not(.highlight):not(#piano),#sheetNav #piano {
     color:var(--soft);-webkit-text-fill-color:currentColor
   }
-  #letters :is(#letterForm,.note,#companions,#photoSender,.answer input),#jumpList button[aria-current],#sheetNav #piano[aria-pressed=true] {
+  #letters :is(#letterForm,.note,#headcount,#guestSide,#photoSender,.answer input),#jumpList button[aria-current],#sheetNav #piano[aria-pressed=true] {
     background:var(--raised);color:var(--cream);border-color:var(--edge)
   }
   #letters #message{background:repeating-linear-gradient(transparent 0 calc(1.6em - 1px),#e1d8c636 calc(1.6em - 1px) 1.6em)}

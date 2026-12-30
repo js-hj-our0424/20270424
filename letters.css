@@ -190,3 +190,17 @@ html.tapBook,html.tapBook body{height:100%;overflow:hidden;overscroll-behavior:n
 .tapBook #letters .stack > .location:not(.shown){display:flex;visibility:hidden;pointer-events:none}
 
 #letters #missalLink{display:inline-block;background:#345642;color:#fff;font-size:15px;padding:9px 18px;border-radius:24px;text-decoration:none;margin:6px auto 12px}
+
+#sheetNav #themeToggle{position:absolute;right:calc(25% - 17px);top:2px;width:40px;padding:0;display:grid;place-items:center}
+#themeToggle svg{pointer-events:none}
+[data-theme=dark] #themeToggle .moon,[data-theme=light] #themeToggle .sun{display:none}
+@media(max-width:355px){
+  #sheetNav{padding-inline:4px}
+  #sheetNav #sheetNumber{min-width:80px;padding-inline:4px}
+}
+
+@media(max-width:389px){
+  #sheetNav #nextSheet{font-size:16px;padding-inline:2px}
+  #sheetNav #themeToggle{right:calc(25% - 13px)}
+  #sheetNav #piano{left:calc(25% - 13px)}
+}
