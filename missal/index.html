@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>혼배미사 예식서 · 정석과 혜정</title>
+<style>
+@font-face{font-family:letter;src:url(../GowunDodum-Regular.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#eee8dc;color:#304c3e;font:16px/1.55 letter,sans-serif;text-align:center}
+nav,dialog header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;background:#fffbf1;padding:10px 14px;border-bottom:1px solid #dfd4c0}
+a,button,select{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+select,button{border:1px solid #b8c3b7;background:transparent;border-radius:20px;padding:6px 12px}
+main{max-width:620px;margin:auto}
+h1{font-size:28px;margin:6px 0}
+.intro{padding:26px 0 14px}
+small{color:#886349;letter-spacing:.12em}
+section{background:#fffbf1;margin:10px auto;padding:18px 0;scroll-margin:68px;box-shadow:0 3px 14px #5942270c}
+h2{font-size:21px;margin:0 0 10px}
+h2:before,h2:after{display:inline-block;content:"";width:26px;height:1px;background:#be9c75;vertical-align:middle;margin:0 12px}
+.paper{overflow:hidden;mix-blend-mode:multiply}
+.paper img{width:108%;margin:-25% -4% 0;display:block}
+.score{display:block}
+.score span{display:inline-block;background:#345642;color:white;border-radius:24px;padding:9px 20px;margin:12px auto}
+footer{padding:26px 0 50px}
+dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:white;color:#304c3e}
+body:has(dialog[open]){overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+.viewer{overflow:auto;flex:1}
+.viewer img{display:block;width:100%}
+dialog button{padding:6px 10px}
+</style>
+<nav><a href="../index.html?return=mass">‹ 청첩장으로 돌아가기</a><select aria-label="예식서 바로가기"><option value="">순서 바로가기</option></select></nav>
+<main>
+<div class="intro"><small>2027. 04. 24</small><h1>혼배미사 예식서</h1>오정석 프란치스코 · 정혜정 클라라</div>
+<section id="p0"><h2>미사가 처음이신 분들께</h2><div class="paper"><img src="page0.png" width="1280" style="height:auto;aspect-ratio:1280/2329" loading="lazy" alt="미사가 처음이신 분들께 예식 안내"></div></section>
+<section id="p1"><h2>입당성가</h2><a class="score" href="score1.png" data-name="한 몸이 되게 축복을"><div class="paper"><img src="page1.png" width="1280" style="height:auto;aspect-ratio:1280/2329" loading="lazy" alt="입당성가 한 몸이 되게 축복을"></div><span>악보 크게 보기 ＋</span></a></section>
+<section id="p2"><h2>시작 예식 · 말씀 전례</h2><div class="paper"><img src="page2.png" width="1280" style="height:auto;aspect-ratio:1280/2329" loading="lazy" alt="시작 예식 · 말씀 전례 예식 안내"></div></section>
+<section id="p3"><h2>복음 · 혼인 예식</h2><div class="paper"><img src="page3.png" width="1280" style="height:auto;aspect-ratio:1280/2329" loading="lazy" alt="복음 · 혼인 예식 예식 안내"></div></section>
+<section id="p4"><h2>성찬 전례 · 봉헌성가</h2><a class="score" href="score2.png" data-name="하느님 우리 주여"><div class="paper"><img src="page4.png" width="1280" style="height:auto;aspect-ratio:1280/2329" loading="lazy" alt="성찬 전례 · 봉헌성가 하느님 우리 주여"></div><span>악보 크게 보기 ＋</span></a></section>
+<section id="p5"><h2>감사 기도</h2><div class="paper"><img src="page5.png" width="1280" style="height:auto;aspect-ratio:1280/2329" loading="lazy" alt="감사 기도 예식 안내"></div></section>
+<section id="p6"><h2>영성체 예식</h2><div class="paper"><img src="page6.png" width="1280" style="height:auto;aspect-ratio:1280/2329" loading="lazy" alt="영성체 예식 예식 안내"></div></section>
+<section id="p7"><h2>성체성가</h2><a class="score" href="score3.png" data-name="이 시간 너의 맘 속에"><div class="paper"><img src="page7.png" width="1280" style="height:auto;aspect-ratio:1280/2329" loading="lazy" alt="성체성가 이 시간 너의 맘 속에"></div><span>악보 크게 보기 ＋</span></a></section>
+<section id="p8"><h2>마침 예식</h2><div class="paper"><img src="page8.png" width="1280" style="height:auto;aspect-ratio:1280/2329" loading="lazy" alt="마침 예식 예식 안내"></div></section>
+<section id="p9"><h2>파견성가</h2><a class="score" href="score4.png" data-name="사랑한다는 말은"><div class="paper"><img src="page9.png" width="1280" style="height:auto;aspect-ratio:1280/2329" loading="lazy" alt="파견성가 사랑한다는 말은"></div><span>악보 크게 보기 ＋</span></a></section>
+</main>
+<footer><a href="../index.html?return=mass">‹ 청첩장으로 돌아가기</a></footer>
+<dialog aria-label="악보 확대"><header><button id="smaller" aria-label="축소">−</button><strong></strong><button id="larger" aria-label="확대">＋</button><button id="closeScore">닫기</button></header><div class="viewer"><img alt=""></div></dialog>
+<script>
+const menu=document.querySelector('select'), modal=document.querySelector('dialog'), view=modal.querySelector('.viewer'), image=view.querySelector('img');
+for(const s of document.querySelectorAll('section'))menu.add(new Option(s.querySelector('h2').textContent,s.id));
+menu.onchange=()=>{document.getElementById(menu.value)?.scrollIntoView();menu.selectedIndex=0};
+for(const a of document.querySelectorAll('a:not(.score)')){
+  a.href='../index.html?return=mass'+location.hash;
+  a.onclick=e=>{e.preventDefault();window.close();setTimeout(()=>location.replace(a.href),180)};
+}
+let zoom;
+function resize(value){
+  zoom=Math.min(400,Math.max(100,value));
+  image.style.width=zoom+'%';
+  document.querySelector('#smaller').disabled=zoom===100;
+  document.querySelector('#larger').disabled=zoom===400;
+}
+document.querySelector('#smaller').onclick=()=>resize(zoom-50);
+document.querySelector('#larger').onclick=()=>resize(zoom+50);
+function dismiss(){if(history.state?.score)history.back();else modal.close()}
+document.querySelector('#closeScore').onclick=dismiss;
+modal.oncancel=e=>{e.preventDefault();dismiss()};
+window.onpopstate=()=>modal.close();
+for(const a of document.querySelectorAll('.score'))a.onclick=e=>{
+  if(!modal.showModal)return;
+  e.preventDefault();
+  modal.querySelector('strong').textContent=image.alt=a.dataset.name;
+  image.src=a.href;
+  history.pushState({score:true},'');
+  modal.showModal();resize(150);view.scrollTo(0,0);
+};
+</script>
+</html>

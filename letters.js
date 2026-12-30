@@ -70,6 +70,21 @@
   observer.observe(stack);
   sheets.forEach(sheet=>observer.observe(sheet));
   refreshDay();
+  const missal=document.getElementById("missalLink");
+  missal.onclick=()=>{missal.hash=location.hash};
+  const url=new URL(location.href);
+  if(url.searchParams.get("return")==="mass"){
+    const resume=()=>{
+      if(document.documentElement.classList.contains("preparing"))return;
+      watcher.disconnect();
+      turn(sheets.findIndex(sheet=>sheet.matches(".mass"))+1-page);
+      url.searchParams.delete("return");
+      history.replaceState(history.state,"",url);
+    };
+    const watcher=new MutationObserver(resume);
+    watcher.observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+    resume();
+  }
   setInterval(refreshDay,15000);
   document.addEventListener('visibilitychange',refreshDay);
   window.addEventListener('pageshow',()=>sheets.forEach(fit));

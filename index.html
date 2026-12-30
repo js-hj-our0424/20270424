@@ -32,7 +32,7 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="invite-pen.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="wedding.js?v=29" as="script">
+<link rel="preload" href="wedding.js?v=30" as="script">
 <link rel="preconnect" href="https://oapi.map.naver.com">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preload" href="spring-mailbox-watercolor.png" as="image">
@@ -174,7 +174,7 @@ html.preparing{overflow:hidden}
 <link rel="stylesheet" href="calendar.css?v=6"><link rel="stylesheet" href="clock.css?v=7">
 
 <link rel="stylesheet" href="envelope.css?v=38">
-<link rel="stylesheet" href="letters.css?v=39"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=7"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=1"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=3"><main>
+<link rel="stylesheet" href="letters.css?v=40"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=7"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=1"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=3"><main>
 <div id="letters"><div class="stack"><div id="intro">
  <div class="stage">
   <div class="spring" aria-hidden="true">
@@ -319,13 +319,14 @@ html.preparing{overflow:hidden}
 <section class="mass" aria-labelledby="massTitle">
   <h2 id="massTitle">혼배미사 순서</h2>
   <ol id="massOrder">
-    <li><h3>시작 예식</h3><p>입당 · 성호경과 인사 · 대영광송 · 본기도</p></li>
+    <li><h3>시작 예식</h3><p>입당 · 성호경과 인사 · 본기도</p></li>
     <li><h3>말씀 전례</h3><p>독서 · 화답송 · 복음 환호송 · 복음 · 강론</p></li>
-    <li><h3>혼인 예식</h3><p>혼인 전 질문 · 혼인 합의와 확인<br>반지 축복과 교환 · 보편 지향 기도</p></li>
-    <li><h3>성찬 전례</h3><p>예물 준비 · 예물 기도 · 감사 기도</p></li>
-    <li><h3>영성체 예식</h3><p>주님의 기도 · 혼인 강복 · 평화 예식<br>빵 나눔 · 영성체 · 영성체 후 기도</p></li>
-    <li><h3>마침 예식</h3><p>강복 · 파견 · 신랑 신부 퇴장</p></li>
+    <li><h3>혼인 예식</h3><p>혼인 전 질문 · 혼인 합의와 수용<br>반지 축복 및 교환 · 보편지향기도</p></li>
+    <li><h3>성찬 전례</h3><p>예물 준비 · 예물 기도 · 감사송</p></li>
+    <li><h3>영성체 예식</h3><p>주님의 기도 · 혼인 축복 · 평화 예식<br>영성체 · 축가 · 영성체 후 기도</p></li>
+    <li><h3>마침 예식</h3><p>강복 · 파견 · 신랑 신부 행진</p></li>
   </ol>
+  <a id="missalLink" href="missal/index.html" target="_blank" rel="noopener">혼배미사 예식서와 악보 보기 ↗</a>
   <p class="massGuide">본 예식은 종교와 관계없이 편안한 마음으로 함께해 주세요<br>성체를 모시지 않는 분은 자리에 머물러 주세요</p>
 </section>
 <section class="draft gifts" aria-labelledby="giftsTitle">
@@ -409,7 +410,7 @@ html.preparing{overflow:hidden}
   greet();
 })();
 </script>
-<script src="wedding.js?v=29"></script>
+<script src="wedding.js?v=30"></script>
 <script>
 const el = id => document.getElementById(id);
 for(const item of document.querySelectorAll('.baptism')) item.textContent=wedding[item.dataset.name];
@@ -486,7 +487,7 @@ el('copy').onclick=async()=>{
   }
 };
 </script>
-<script src="envelope.js?v=27"></script><script src="letters.js?v=5"></script><script src="celebration.js?v=9"></script><script src="gallery.js?v=5"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=7"></script><script src="guest-tools.js?v=7"></script><script src="replies.js?v=21"></script></html>
+<script src="envelope.js?v=27"></script><script src="letters.js?v=6"></script><script src="celebration.js?v=9"></script><script src="gallery.js?v=5"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=7"></script><script src="guest-tools.js?v=7"></script><script src="replies.js?v=21"></script></html>
 
 
 
