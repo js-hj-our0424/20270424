@@ -95,6 +95,7 @@
     if(stage.clientHeight)render(progress);
   }
   window.setEnvelopeOpen=(open,instant=false)=>new Promise(resolve=>{
+    if(open&&!instant&&progress===0)window.dispatchEvent(new Event('envelopeopening'));
     const from=progress,to=open?1:0;
     const start=performance.now();
     function tick(now){

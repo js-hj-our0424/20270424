@@ -19,15 +19,10 @@
     });
     player.loop=true;
     player.volume=.32;
-    // Only start with a guest gesture; never restart after a manual pause.
-    function begin(e){
-      if(!e.isTrusted||background())return;
-      document.removeEventListener('click',begin,true);
-      document.removeEventListener('touchend',begin,true);
-      if(!music.contains(e.target))player.play().catch(sync);
+    function begin(){
+      if(!background()&&player.paused)player.play().catch(sync);
     }
-    document.addEventListener('click',begin,true);
-    document.addEventListener('touchend',begin,true);
+    window.addEventListener('envelopeopening',begin,{once:true});
     player.src=wedding.music;
     music.hidden=false;
     function sync(){
@@ -104,6 +99,7 @@
       regainFocus();
     },true);
     music.onclick=async e=>{
+      window.removeEventListener('envelopeopening',begin);
       if(e.isTrusted)blurred=false;
       if(background())return;
       resumeMusic=false;
