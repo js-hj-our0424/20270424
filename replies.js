@@ -322,13 +322,18 @@
   const invitation=summary.textContent;
   let confirmed=null,attendanceKnown=false;
   const reminder=get('rsvpReminder'),reminderKey='jshj-20270424:reminded';
-  let lastReminder='';
+  let lastReminder='',dismissed=false;
   window.promptAttendance=proceed=>{
     const day=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
-    if(day>=wedding.date||get('rsvp').hidden||!attendanceKnown||confirmed||openRsvp.disabled||lastReminder===day)return false;
-    try{if(localStorage.getItem(reminderKey)===day)return false}catch{}
+    if(dismissed||day>=wedding.date||get('rsvp').hidden||!attendanceKnown||confirmed||openRsvp.disabled||lastReminder===day)return false;
+    try{if([day,'dismissed'].includes(localStorage.getItem(reminderKey)))return false}catch{}
     get('replyNow').onclick=()=>{reminder.close();openRsvp.click()};
-    get('replyLater').onclick=()=>{reminder.close();proceed()};
+    get('replyLater').onclick=()=>{
+      dismissed=true;
+      try{localStorage.setItem(reminderKey,'dismissed')}catch{}
+      reminder.close();
+      proceed();
+    };
     reminder.showModal();
     lastReminder=day;
     try{localStorage.setItem(reminderKey,day)}catch{}
