@@ -21,7 +21,7 @@
     player.volume=.32;
     // Only start with a guest gesture; never restart after a manual pause.
     function begin(e){
-      if(!e.isTrusted||document.hidden||away)return;
+      if(!e.isTrusted||background())return;
       document.removeEventListener('click',begin,true);
       document.removeEventListener('touchend',begin,true);
       if(!music.contains(e.target))player.play().catch(sync);
@@ -35,9 +35,12 @@
       music.setAttribute('aria-label',player.paused?'배경음악 재생':'배경음악 일시정지');
       music.setAttribute('aria-pressed',String(!player.paused));
     }
-    let away=false,resumeMusic=false;
+    let away=false,blurred=false,frozen=false,resumeMusic=false;
+    let frame=0,check=0,lastFrame=0,stalled=false;
+    const background=()=>away||blurred||frozen||document.hidden||
+      document.visibilityState==='hidden'||document.webkitHidden;
     function updatePlayback(){
-      if(document.hidden||away){
+      if(background()||stalled){
         if(!player.paused){
           resumeMusic=true;
           player.pause();
@@ -48,16 +51,64 @@
       }
       sync();
     }
-    document.addEventListener('visibilitychange',updatePlayback);
+    // Some in-app browsers stop drawing before reporting visibility changes.
+    function watchFrame(){
+      frame=0;
+      lastFrame=performance.now();
+      if(stalled){
+        stalled=false;
+        updatePlayback();
+      }
+      if(!player.paused)frame=requestAnimationFrame(watchFrame);
+    }
+    function monitor(){
+      if(background()){
+        updatePlayback();
+        return;
+      }
+      if(!frame){
+        lastFrame=performance.now();
+        frame=requestAnimationFrame(watchFrame);
+      }
+      if(!check)check=setInterval(()=>{
+        if(performance.now()-lastFrame>1500)stalled=true;
+        if(stalled||background())updatePlayback();
+      },500);
+      sync();
+    }
+    player.onplay=monitor;
+    player.onplaying=monitor;
+    player.onpause=()=>{
+      if(player.paused){
+        clearInterval(check);
+        check=0;
+        if(!stalled){cancelAnimationFrame(frame);frame=0}
+      }
+      sync();
+    };
+    for(const event of ['visibilitychange','webkitvisibilitychange'])
+      document.addEventListener(event,updatePlayback,true);
+    document.addEventListener('freeze',()=>{frozen=true;updatePlayback()});
+    document.addEventListener('resume',()=>{frozen=false;updatePlayback()});
     window.addEventListener('pagehide',()=>{away=true;updatePlayback()});
     window.addEventListener('pageshow',()=>{away=false;updatePlayback()});
-    player.onplay=()=>{if(document.hidden||away)updatePlayback();else sync()};
-    player.onpause=sync;
-    music.onclick=async()=>{
-      if(document.hidden||away)return;
+    window.addEventListener('blur',()=>{blurred=true;updatePlayback()});
+    function regainFocus(){
+      blurred=false;
+      updatePlayback();
+    }
+    window.addEventListener('focus',regainFocus);
+    // A real touch also restores focus in WebViews that omit the focus event.
+    document.addEventListener('pointerdown',e=>{
+      if(!e.isTrusted||!blurred||music.contains(e.target))return;
+      regainFocus();
+    },true);
+    music.onclick=async e=>{
+      if(e.isTrusted)blurred=false;
+      if(background())return;
       resumeMusic=false;
       if(!player.paused)return player.pause();
-      try{await player.play()}catch{if(document.hidden||away)return;sync();music.textContent='!';music.setAttribute('aria-label','음악을 불러오지 못했어요. 다시 재생')}
+      try{await player.play()}catch{if(background())return;sync();music.textContent='!';music.setAttribute('aria-label','음악을 불러오지 못했어요. 다시 재생')}
     };
   }
   function deliver(){

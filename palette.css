@@ -27,3 +27,17 @@
     -webkit-text-fill-color:currentColor;
   }
 }
+@media not (forced-colors: active) {
+  html { --surface:#edece5 }
+  #sheetNav,#contents { --surface:#fffaf0 }
+  #sheetNav #piano[aria-pressed=true] { --surface:#e7eedf }
+  #giftDetails a { --surface:#fffaf1 }
+  #giftDetails button,#giftSwitch button[aria-pressed=true] { --surface:#405f49 }
+  html,#sheetNav,#contents,#sheetNav #piano[aria-pressed=true],
+  #giftDetails a,#giftDetails button,#giftSwitch button[aria-pressed=true] {
+    background-image:linear-gradient(var(--surface),var(--surface));
+  }
+  #letters #giftDetails a,#letters #giftSwitch button[aria-pressed=false] { -webkit-text-fill-color:#34523d }
+  #letters #giftDetails button,#letters #giftSwitch button[aria-pressed=true] { -webkit-text-fill-color:white }
+  #sheetNav button:not(.highlight):not(#piano) { -webkit-text-fill-color:#385440 }
+}

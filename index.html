@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="ko">
 <meta charset="utf-8">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#151d1b">
 <meta name="color-scheme" content="light dark">
 <meta name="darkreader-lock">
-<meta name="supported-color-schemes" content="light">
-<meta name="theme-color" content="#edece5">
+<meta name="supported-color-schemes" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#edece5">
 <style>
-/* Advertise a site-defined palette to WebViews, but use light native controls in both modes. */
+/* Light defaults, overridden by night.css. */
 :root,body,main,#letterLoader,#letters section,dialog,button,input,textarea,select,progress,svg,img{
   color-scheme:light;
   color-scheme:only light;
@@ -174,7 +175,8 @@ html.preparing{overflow:hidden}
 <link rel="stylesheet" href="calendar.css?v=6"><link rel="stylesheet" href="clock.css?v=7">
 
 <link rel="stylesheet" href="envelope.css?v=38">
-<link rel="stylesheet" href="letters.css?v=41"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=7"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=1"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=3"><main>
+<link rel="stylesheet" href="letters.css?v=41"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=7"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=2"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=3"><link rel="stylesheet" href="night.css?v=1">
+<main>
 <div id="letters"><div class="stack"><div id="intro">
  <div class="stage">
   <div class="spring" aria-hidden="true">
@@ -491,7 +493,7 @@ el('copy').onclick=async()=>{
   }
 };
 </script>
-<script src="envelope.js?v=27"></script><script src="letters.js?v=6"></script><script src="celebration.js?v=9"></script><script src="gallery.js?v=5"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=7"></script><script src="guest-tools.js?v=8"></script><script src="replies.js?v=22"></script></html>
+<script src="envelope.js?v=27"></script><script src="letters.js?v=6"></script><script src="celebration.js?v=9"></script><script src="gallery.js?v=5"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=7"></script><script src="guest-tools.js?v=8"></script><script src="replies.js?v=23"></script></html>
 
 
 

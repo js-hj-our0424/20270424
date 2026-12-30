@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <meta charset="utf-8">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#151d1b">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light dark">
 <title>혼배미사 예식서 · 정석과 혜정</title>
 <style>
 @font-face{font-family:letter;src:url(../GowunDodum-Regular.ttf)}
@@ -45,7 +46,20 @@ nav select{width:42%;max-width:185px}
 button:disabled{opacity:.45}
 section{scroll-margin-top:110px}
 @media(max-width:360px){nav{font-size:14px}h2{font-size:19px}h2:before,h2:after{width:12px}}
+
+:root,button,select,dialog{color-scheme:only light}
+@media not (forced-colors:active){
+  body{background-image:linear-gradient(#eee8dc,#eee8dc)}
+  section,nav,dialog header{background-image:linear-gradient(#fffbf1,#fffbf1)}
+  dialog{background-image:linear-gradient(white,white)}
+  .score span{background-image:linear-gradient(#345642,#345642);-webkit-text-fill-color:white}
+  .reading p{-webkit-text-fill-color:#312f2b}
+  .reading .response{-webkit-text-fill-color:#244e89}
+  .reading em{-webkit-text-fill-color:#953f1e}
+}
 </style>
+<link rel="stylesheet" href="../night.css?v=1">
+<body class="missal">
 <nav><a href="../index.html?return=mass">‹ 청첩장으로 돌아가기</a><select aria-label="예식서 바로가기"><option value="">순서 바로가기</option></select><div class="sizing"><button aria-label="본문 작게" id="decrease">가−</button><output id="sizeLabel"></output><button aria-label="본문 크게" id="increase">가＋</button></div></nav>
 <main>
 <div class="intro"><small>2027. 04. 24</small><h1>혼배미사 예식서</h1>오정석 프란치스코 · 정혜정 클라라</div>

@@ -1,0 +1,64 @@
+@media (prefers-color-scheme:dark) and (forced-colors:none) {
+  :root {
+    --night:#151d1b;
+    --leaf:#202f29;
+    --raised:#2b4037;
+    --cream:#fff4dd;
+    --gold:#f1d19b;
+    --sage:#bad3bc;
+    --edge:#766e54;
+    --soft:#e0ddcb;
+    color-scheme:dark;
+  }
+  body,main,#letterLoader,#letters section,dialog,button,input,textarea,select,progress{color-scheme:dark}
+  html,body,.preparing #letterLoader,.stage .spring,.stage .family-card {
+    --surface:var(--night);background:var(--night);color:var(--cream)
+  }
+  #letterLoader .progress{background:#42534b}
+  #letterLoader .progress span{background:var(--gold)}
+  .stage .spring::before{opacity:.32;filter:saturate(.72)}
+  .stage .spring::after{background:linear-gradient(#14292533,transparent 45%,#101b19dc)}
+  .stage .openHint{color:var(--cream);-webkit-text-fill-color:var(--cream);text-shadow:0 1px 5px #101b19}
+  .mail-frame .stock{background:linear-gradient(145deg,#305e50,#193f34)}
+  .mail-frame .back,.mail-frame .sides{filter:brightness(.75)}
+  .mail-frame .face{filter:drop-shadow(0 -2px 4px #07151099)}
+  .mail-frame .wax{filter:sepia(1) saturate(1.45) brightness(1.12) drop-shadow(1px 5px 5px #08141088)!important}
+  .pocket :is(#recipient,h1,i){color:var(--gold);-webkit-text-fill-color:var(--gold)}
+  .stage .petal{opacity:.8}
+  #letters section:not(.photo-date),#contents,#guestTools,#privateDialog,#readLetter,#sheetNav {
+    --surface:var(--leaf);background:var(--leaf);color:var(--cream);border-color:var(--edge)
+  }
+  #letters section:not(.photo-date)::after{border-color:#dcb77866;outline-color:#dcb77833}
+  #letters h2:not(#month),#letters :is(.transit h3,#massOrder h3,#massOrder li::before,#giftDetails h3,.from,.note header,#manageSealed),
+  #contents :is(h2,small),#guestTools h2,#sheetNav #sheetNumber.highlight{color:var(--gold);-webkit-text-fill-color:currentColor}
+  #letters :is(#venue,#address,.transit p,.gallery p,.giftIntro,#photoSelection label,.giftHint,#photoResult,
+  #massOrder p,.massGuide,#closingMessage,#giftDetails output,#answerState,#bookState,#storageNote,.send span,
+  #guestbook small,.note time,#notes .readNote span,#notes .note button:not(.readNote)),
+  #guestTools p,#guestTools button,#toolOptions .webFallback,#contents button,#sheetNav button:not(.highlight):not(#piano),#sheetNav #piano {
+    color:var(--soft);-webkit-text-fill-color:currentColor
+  }
+  #letters :is(#letterForm,.note,#companions,#photoSender,.answer input),#jumpList button[aria-current],#sheetNav #piano[aria-pressed=true] {
+    background:var(--raised);color:var(--cream);border-color:var(--edge)
+  }
+  #letters #message{background:repeating-linear-gradient(transparent 0 calc(1.6em - 1px),#e1d8c636 calc(1.6em - 1px) 1.6em)}
+  #letters :is(input,textarea)::placeholder{color:#c5cbbf}
+  #letters :is(input,textarea,select){accent-color:var(--sage)}
+  #letters :is(#copy,#map,#missalLink,#giftDetails button,#giftSwitch button[aria-pressed=true],#pickPhotos,#sendPhotos,.answer button,.send button,#closeLetter,#closePrivate),
+  #toolOptions>a:not(.webFallback),#jumpList em {
+    background:var(--sage);color:var(--night);-webkit-text-fill-color:var(--night);border-color:var(--sage)
+  }
+  #letters .answer button:last-child{background:#edb9a6;border-color:#edb9a6}
+  #letters :is(#giftDetails a,#giftSwitch button[aria-pressed=false],#clearPhotos){
+    background:transparent;color:var(--cream);-webkit-text-fill-color:var(--cream);border-color:var(--sage)
+  }
+  #giftSwitch,#jumpList button,#massOrder li,.massGuide{border-color:var(--edge)}
+  /* Missal */
+  .missal :is(section,nav,dialog header){background:var(--leaf);color:var(--cream);border-color:var(--edge)}
+  .missal :is(h2,small,.reading h3){color:var(--gold);border-color:var(--edge)}
+  .missal .reading p{color:var(--cream);-webkit-text-fill-color:currentColor}
+  .missal .reading .response{color:#acdaff}
+  .missal .reading em{color:#ffc09c;-webkit-text-fill-color:currentColor}
+  .missal .paper{mix-blend-mode:normal;background:white}
+  .missal .score span{background:var(--sage);color:var(--night);-webkit-text-fill-color:currentColor}
+  .missal select option{background:var(--leaf)}
+}
