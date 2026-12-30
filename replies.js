@@ -320,7 +320,20 @@
   const thanks=n=>(n?'본인 포함 '+n+'명 참석':'불참석')+' · 다시 누르면 응답이 취소돼요.';
   const popup=get('rsvpDialog'),openRsvp=get('openRsvp'),summary=get('replySummary');
   const invitation=summary.textContent;
-  let confirmed=null;
+  let confirmed=null,attendanceKnown=false;
+  const reminder=get('rsvpReminder'),reminderKey='jshj-20270424:reminded';
+  let lastReminder='';
+  window.promptAttendance=proceed=>{
+    const day=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+    if(day>=wedding.date||get('rsvp').hidden||!attendanceKnown||confirmed||openRsvp.disabled||lastReminder===day)return false;
+    try{if(localStorage.getItem(reminderKey)===day)return false}catch{}
+    get('replyNow').onclick=()=>{reminder.close();openRsvp.click()};
+    get('replyLater').onclick=()=>{reminder.close();proceed()};
+    reminder.showModal();
+    lastReminder=day;
+    try{localStorage.setItem(reminderKey,day)}catch{}
+    return true;
+  };
   function summarize(record){
     confirmed=record;
     summary.textContent=!record?invitation:record.status==='참석'
@@ -378,6 +391,7 @@
     }
     try{
       const record=await api.readAttendance();
+      attendanceKnown=true;
       if(attendanceRevision)return;
       rememberAttendance(api,record);
       show(record);
@@ -419,6 +433,7 @@
       const api=await connect();
       if(cancel){
         await api.cancelAttendance();
+        attendanceKnown=true;
         rememberAttendance(api,null);
         selected('');
         guests.value='1';
@@ -428,6 +443,7 @@
         return;
       }
       await api.attend(name,side,status,headcount);
+      attendanceKnown=true;
       rememberAttendance(api,{name,side,status,headcount});
       summarize({name,side,status,headcount});
       popup.close();

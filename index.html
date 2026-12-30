@@ -171,7 +171,7 @@ html.preparing{overflow:hidden}
 <link rel="stylesheet" href="calendar.css?v=6"><link rel="stylesheet" href="clock.css?v=7">
 
 <link rel="stylesheet" href="envelope.css?v=39">
-<link rel="stylesheet" href="letters.css?v=43"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=8"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=2"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=5"><link id="nightStyle" rel="stylesheet" media="(prefers-color-scheme:dark)" href="night.css?v=4">
+<link rel="stylesheet" href="letters.css?v=43"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=9"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=2"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=5"><link id="nightStyle" rel="stylesheet" media="(prefers-color-scheme:dark)" href="night.css?v=4">
 <script src="theme.js?v=1"></script>
 <main>
 <div id="letters"><div class="stack"><div id="intro">
@@ -263,6 +263,13 @@ html.preparing{overflow:hidden}
   <div id="rsvp">
     <p id="replySummary" role="status">저희의 소중한 날에 함께해 주시겠어요?</p>
     <button id="openRsvp" type="button" aria-haspopup="dialog" aria-controls="rsvpDialog">참석 여부 전달하기</button>
+    <dialog id="rsvpReminder" aria-labelledby="reminderTitle" aria-describedby="reminderText">
+      <svg width="42" height="32" viewBox="0 0 42 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="2" width="40" height="28" rx="3"/><path d="M2 4l19 15L40 4M2 28l13-13m12 0 13 13"/></svg>
+      <h2 id="reminderTitle">저희의 소중한 날에<br>함께해 주시겠어요?</h2>
+      <p id="reminderText">원활한 예식 준비를 위해<br>참석 여부를 알려주시면 감사하겠습니다.</p>
+      <button type="button" id="replyNow">참석 여부 전달하기</button>
+      <button type="button" id="replyLater">다음에 할게요</button>
+    </dialog>
     <dialog id="rsvpDialog" aria-labelledby="rsvpTitle">
       <button type="button" id="closeRsvp" aria-label="닫기" autofocus>×</button>
       <h2 id="rsvpTitle">참석 여부 전달</h2>
@@ -503,7 +510,7 @@ el('copy').onclick=async()=>{
   }
 };
 </script>
-<script src="envelope.js?v=28"></script><script src="letters.js?v=9"></script><script src="celebration.js?v=9"></script><script src="gallery.js?v=5"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=7"></script><script src="guest-tools.js?v=9"></script><script src="replies.js?v=27"></script></html>
+<script src="envelope.js?v=28"></script><script src="letters.js?v=10"></script><script src="celebration.js?v=9"></script><script src="gallery.js?v=5"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=7"></script><script src="guest-tools.js?v=9"></script><script src="replies.js?v=28"></script></html>
 
 
 

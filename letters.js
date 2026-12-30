@@ -13,7 +13,7 @@
     phase=value;
     sheets=all.filter(sheet=>phase!=='before'||!sheet.matches('.photoGift'));
     if(page)page=sheets.indexOf(current)+1;
-    if(phase!=='before')document.getElementById('rsvpDialog').close();
+    if(phase!=='before')for(const d of document.querySelectorAll('#rsvp dialog[open]'))d.close();
     document.getElementById('rsvp').hidden=phase!=='before';
     for(const sheet of all){
       sheet.hidden=!sheets.includes(sheet);
@@ -92,6 +92,7 @@
   async function turn(direction){
     const target=page+direction;
     if(busy||target<0||target>sheets.length||document.querySelector('dialog[open],html.preparing'))return;
+    if(direction>0&&at(page).matches('.replies')&&window.promptAttendance?.(()=>turn(direction)))return;
     busy=true;
     const from=at(page),to=at(target);
     if(from.contains(document.activeElement))document.activeElement.blur();
