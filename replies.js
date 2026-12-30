@@ -21,7 +21,7 @@
     player.volume=.32;
     // Only start with a guest gesture; never restart after a manual pause.
     function begin(e){
-      if(!e.isTrusted)return;
+      if(!e.isTrusted||document.hidden||away)return;
       document.removeEventListener('click',begin,true);
       document.removeEventListener('touchend',begin,true);
       if(!music.contains(e.target))player.play().catch(sync);
@@ -35,10 +35,29 @@
       music.setAttribute('aria-label',player.paused?'배경음악 재생':'배경음악 일시정지');
       music.setAttribute('aria-pressed',String(!player.paused));
     }
-    player.onplay=player.onpause=sync;
+    let away=false,resumeMusic=false;
+    function updatePlayback(){
+      if(document.hidden||away){
+        if(!player.paused){
+          resumeMusic=true;
+          player.pause();
+        }
+      }else if(resumeMusic){
+        resumeMusic=false;
+        player.play().catch(sync);
+      }
+      sync();
+    }
+    document.addEventListener('visibilitychange',updatePlayback);
+    window.addEventListener('pagehide',()=>{away=true;updatePlayback()});
+    window.addEventListener('pageshow',()=>{away=false;updatePlayback()});
+    player.onplay=()=>{if(document.hidden||away)updatePlayback();else sync()};
+    player.onpause=sync;
     music.onclick=async()=>{
+      if(document.hidden||away)return;
+      resumeMusic=false;
       if(!player.paused)return player.pause();
-      try{await player.play()}catch{sync();music.textContent='!';music.setAttribute('aria-label','음악을 불러오지 못했어요. 다시 재생')}
+      try{await player.play()}catch{if(document.hidden||away)return;sync();music.textContent='!';music.setAttribute('aria-label','음악을 불러오지 못했어요. 다시 재생')}
     };
   }
   function deliver(){
