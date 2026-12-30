@@ -26,7 +26,8 @@ const wedding = {
     // 공개용 연락처와 축의금 계좌 정보를 입력하세요.
     {role:'groom',label:'신랑 오정석',phone:'010-9872-7209',bank:'새마을금고',account:'9003302310754',holder:'오정석'},
     {role:'bride',label:'신부 정혜정',phone:'010-6384-4829',bank:'신한은행',account:'110502230691',holder:'정혜정'},
-    {label:'신랑 아버지 오삼룡',phone:''}, {label:'신랑 어머니 박인선',phone:''},
+    {role:'groomFather',label:'신랑 아버지 오삼룡',phone:'010-3741-7209',bank:'우리은행',account:'063-189286-02-101',holder:'오삼룡'},
+    {role:'groomMother',label:'신랑 어머니 박인선',phone:'010-8632-7209',bank:'국민은행',account:'520725-01-118807',holder:'박인선'},
     {label:'신부 어머니 정미향',phone:''}
   ],
   venue: '인천가톨릭대학교 송도국제캠퍼스 성 김대건 성당 대성전',

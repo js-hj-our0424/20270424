@@ -41,9 +41,20 @@
     control.prepend(svg);
   }
   let giftTimer;
-  for(const person of wedding.contacts.filter(c=>['groom','bride'].includes(c.role))){
+  const groups=[['groom','bride'],['groomFather','groomMother']];
+  const switches=el('giftSwitch').querySelectorAll('button');
+  switches.forEach((button,index)=>button.onclick=()=>{
+    switches.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+    for(const card of el('giftDetails').children){
+      card.hidden=!groups[index].includes(card.dataset.role);
+      card.querySelector('output')?.replaceChildren();
+    }
+  });
+  for(const person of wedding.contacts.filter(c=>groups.some(group=>group.includes(c.role)))){
     const {label,bank,account,holder}=person;
     const card=add(el('giftDetails'),'article');
+    card.dataset.role=person.role;
+    card.hidden=!groups[0].includes(person.role);
     card.setAttribute('aria-label',label);
     add(card,'h3',label);
     const phone=person.phone.replace(/[ ()-]/g,'');

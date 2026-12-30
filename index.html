@@ -32,7 +32,7 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="invite-pen.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="wedding.js?v=30" as="script">
+<link rel="preload" href="wedding.js?v=31" as="script">
 <link rel="preconnect" href="https://oapi.map.naver.com">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preload" href="spring-mailbox-watercolor.png" as="image">
@@ -174,7 +174,7 @@ html.preparing{overflow:hidden}
 <link rel="stylesheet" href="calendar.css?v=6"><link rel="stylesheet" href="clock.css?v=7">
 
 <link rel="stylesheet" href="envelope.css?v=38">
-<link rel="stylesheet" href="letters.css?v=40"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=7"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=1"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=3"><main>
+<link rel="stylesheet" href="letters.css?v=41"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=7"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=1"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=3"><main>
 <div id="letters"><div class="stack"><div id="intro">
  <div class="stage">
   <div class="spring" aria-hidden="true">
@@ -331,6 +331,10 @@ html.preparing{overflow:hidden}
 </section>
 <section class="draft gifts" aria-labelledby="giftsTitle">
   <h2 id="giftsTitle">마음 전하실 곳</h2>
+  <div id="giftSwitch" role="group" aria-label="연락 및 축의금 대상">
+    <button type="button" aria-pressed="true" aria-controls="giftDetails">신랑·신부</button>
+    <button type="button" aria-pressed="false" aria-controls="giftDetails">신랑 부모님</button>
+  </div>
   <div id="giftDetails"></div>
 </section>
 <section class="closing" aria-labelledby="closingTitle">
@@ -410,7 +414,7 @@ html.preparing{overflow:hidden}
   greet();
 })();
 </script>
-<script src="wedding.js?v=30"></script>
+<script src="wedding.js?v=31"></script>
 <script>
 const el = id => document.getElementById(id);
 for(const item of document.querySelectorAll('.baptism')) item.textContent=wedding[item.dataset.name];
@@ -487,7 +491,7 @@ el('copy').onclick=async()=>{
   }
 };
 </script>
-<script src="envelope.js?v=27"></script><script src="letters.js?v=6"></script><script src="celebration.js?v=9"></script><script src="gallery.js?v=5"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=7"></script><script src="guest-tools.js?v=7"></script><script src="replies.js?v=21"></script></html>
+<script src="envelope.js?v=27"></script><script src="letters.js?v=6"></script><script src="celebration.js?v=9"></script><script src="gallery.js?v=5"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=7"></script><script src="guest-tools.js?v=8"></script><script src="replies.js?v=21"></script></html>
 
 
 

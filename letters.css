@@ -142,6 +142,10 @@ html.tapBook,html.tapBook body{height:100%;overflow:hidden;overscroll-behavior:n
 #letters .draft.gifts{padding:5vh 6%;justify-content:center}
 #giftDetails{width:100%;max-width:390px;margin:16px auto;text-align:center}
 #giftDetails article{padding:20px 8px;border-top:1px solid #b39b774d}
+#giftSwitch{display:flex;gap:4px;padding:4px;border:1px solid #49644f55;border-radius:28px;margin:14px auto 0}
+#giftSwitch button{font:16px InvitationText,sans-serif;background:transparent;color:#34523d;border:0;border-radius:24px;min-height:44px;padding:0 14px;cursor:pointer}
+#giftSwitch button[aria-pressed="true"]{color:white;background:#405f49}
+#giftDetails article[hidden]{display:none}
 #giftDetails h3{margin:0 0 12px;color:#34523d;font:24px var(--pen)}
 #giftDetails p{font:16px/1.5 InvitationText,sans-serif;color:#5f5044;overflow-wrap:anywhere;margin:8px 0;user-select:text;-webkit-user-select:text}
 #giftDetails div{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
