@@ -41,7 +41,7 @@
     control.prepend(svg);
   }
   let giftTimer;
-  const groups=[['groom','bride'],['groomFather','groomMother']];
+  const groups=[['groom','bride'],['groomFather','groomMother','brideMother']];
   const switches=el('giftSwitch').querySelectorAll('button');
   switches.forEach((button,index)=>button.onclick=()=>{
     switches.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));

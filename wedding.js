@@ -28,7 +28,7 @@ const wedding = {
     {role:'bride',label:'신부 정혜정',phone:'010-6384-4829',bank:'신한은행',account:'110502230691',holder:'정혜정'},
     {role:'groomFather',label:'신랑 아버지 오삼룡',phone:'010-3741-7209',bank:'우리은행',account:'063-189286-02-101',holder:'오삼룡'},
     {role:'groomMother',label:'신랑 어머니 박인선',phone:'010-8632-7209',bank:'국민은행',account:'520725-01-118807',holder:'박인선'},
-    {label:'신부 어머니 정미향',phone:''}
+    {role:'brideMother',label:'신부 어머니 정미향',phone:'010-2959-1185',bank:'국민은행',account:'641302-01-163750',holder:'정미향'}
   ],
   venue: '인천가톨릭대학교 송도국제캠퍼스 성 김대건 성당 대성전',
   address: '인천광역시 연수구 송도문화로120번길 20 (송도동)',

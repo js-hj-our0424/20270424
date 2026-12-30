@@ -4,7 +4,7 @@
   const all=Array.from(stack.children);
   let sheets=all, phase;
   const menu=document.getElementById('contents'), list=document.getElementById('jumpList');
-  const titles=['저희, 결혼합니다','결혼식 날짜','오시는 길','축하의 편지','우리의 순간들','사진 선물하기','혼배미사 순서','마음 전하실 곳','감사 편지'];
+  const titles=['저희, 결혼합니다','결혼식 날짜','오시는 길','축하의 편지','마음 전하실 곳','우리의 순간들','사진 선물하기','혼배미사 순서','감사 편지'];
   function refreshDay(){
     const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
     const value=today<wedding.date?'before':today===wedding.date?'today':'after';
@@ -13,6 +13,7 @@
     phase=value;
     sheets=all.filter(sheet=>phase!=='before'||!sheet.matches('.photoGift'));
     if(page)page=sheets.indexOf(current)+1;
+    if(phase!=='before')document.getElementById('rsvpDialog').close();
     document.getElementById('rsvp').hidden=phase!=='before';
     for(const sheet of all){
       sheet.hidden=!sheets.includes(sheet);

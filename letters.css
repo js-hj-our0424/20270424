@@ -204,3 +204,6 @@ html.tapBook,html.tapBook body{height:100%;overflow:hidden;overscroll-behavior:n
   #sheetNav #themeToggle{right:calc(25% - 13px)}
   #sheetNav #piano{left:calc(25% - 13px)}
 }
+
+#giftSwitch:has(button:last-child[aria-pressed=true]) + #giftDetails article{padding-block:clamp(5px,1.3svh,14px)}
+#giftDetails article[data-role="brideMother"]{border-top-style:dashed}

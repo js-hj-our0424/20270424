@@ -2,7 +2,7 @@
   const get = id => document.getElementById(id);
   const attendee = get('attendee'), writer = get('writer'), message = get('message');
   const answer = get('answerState'), state = get('bookState'), form = get('letterForm');
-  const responses = [...document.querySelectorAll('#rsvp button')];
+  const responses = [...document.querySelectorAll('#rsvp button[data-status]')];
   const box = get('mailBox'), notes = get('notes'), pause = get('pauseMail');
   const prev = get('prevMail'), next = get('nextMail');
   const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
@@ -318,6 +318,27 @@
   guests.add(absent);
   for(let n=2;n<=6;n++)guests.add(new Option(n+'명',String(n)));
   const thanks=n=>(n?'본인 포함 '+n+'명 참석':'불참석')+' · 다시 누르면 응답이 취소돼요.';
+  const popup=get('rsvpDialog'),openRsvp=get('openRsvp'),summary=get('replySummary');
+  const invitation=summary.textContent;
+  let confirmed=null;
+  function summarize(record){
+    confirmed=record;
+    summary.textContent=!record?invitation:record.status==='참석'
+      ?'✓ 참석 예정 · 총 '+record.headcount+'명':'✓ 불참석으로 전달했어요.';
+    openRsvp.textContent=record?'응답 변경':'참석 여부 전달하기';
+  }
+  openRsvp.onclick=()=>{
+    if(confirmed){
+      attendee.value=confirmed.name;
+      if(!customWriter)writer.value=confirmed.name;
+      guestSide.value=confirmed.side||linkedSide();
+      guests.value=String(confirmed.headcount||1);
+    }
+    selected(confirmed?.status||'');
+    answer.textContent=confirmed?thanks(confirmed.headcount):'성함을 쓰고 참석 여부를 선택해 주세요.';
+    popup.showModal();
+  };
+  get('closeRsvp').onclick=()=>popup.close();
   function normalize(record){
     if(!record)return null;
     if(!record.status&&['정석','혜정'].includes(record.side)){
@@ -342,6 +363,7 @@
       record=normalize(record);
       const valid=record && typeof record.name==='string' && record.name.trim() &&
         record.name.length<=30 && (!initialName||initialName===record.name) && responses.some(b=>b.dataset.status===record.status);
+      summarize(valid?record:null);
       const name=valid?record.name:initialName;
       guestSide.value=valid&&['정석','혜정'].includes(record.side)?record.side:linkedSide();
       window.prepareNameFonts(name);
@@ -364,6 +386,7 @@
   }
   window.addEventListener('hashchange',()=>{
     attendanceRevision++;
+    summarize(null);
     guestSide.value=linkedSide();
     guests.value='1';
     selected('');
@@ -388,7 +411,7 @@
       return;
     }
     const name=attendee.value.trim(),status=button.dataset.status,headcount=status==='참석'?Math.max(1,Number(guests.value)):0;
-    guestSide.disabled=guests.disabled=true;
+    openRsvp.disabled=guestSide.disabled=guests.disabled=true;
     responses.forEach(b=>b.disabled=true);
     attendanceRevision++; attendee.readOnly=true;
     answer.textContent=cancel?'응답을 취소하고 있어요.':'응답을 전달하고 있어요.';
@@ -399,16 +422,20 @@
         rememberAttendance(api,null);
         selected('');
         guests.value='1';
-        answer.textContent='응답이 취소되었어요.';
+        summarize(null);
+        summary.textContent='응답이 취소되었어요.';
+        popup.close();
         return;
       }
       await api.attend(name,side,status,headcount);
       rememberAttendance(api,{name,side,status,headcount});
+      summarize({name,side,status,headcount});
+      popup.close();
       selected(status);
       answer.textContent=thanks(headcount);
       if(!writer.value) writer.value=name;
     }catch{answer.textContent=cancel?'취소하지 못했어요. 기존 응답은 유지됩니다.':'저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.'}
-    finally{guestSide.disabled=guests.disabled=false;attendee.readOnly=false;responses.forEach(b=>b.disabled=false)}
+    finally{openRsvp.disabled=guestSide.disabled=guests.disabled=false;attendee.readOnly=false;responses.forEach(b=>b.disabled=false)}
   };
   const sealed = get('sealed'), manage = get('manageSealed'), dialog = get('privateDialog');
   const choices = [...form.querySelectorAll('[name=visibility]')];
