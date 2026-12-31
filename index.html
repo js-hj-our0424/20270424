@@ -171,7 +171,7 @@ html.preparing{overflow:hidden}
 <link rel="stylesheet" href="calendar.css?v=6"><link rel="stylesheet" href="clock.css?v=7">
 
 <link rel="stylesheet" href="envelope.css?v=39">
-<link rel="stylesheet" href="letters.css?v=43"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=9"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=2"><link rel="stylesheet" href="keepsakes.css?v=3"><link rel="stylesheet" href="guest-tools.css?v=5"><link id="nightStyle" rel="stylesheet" media="(prefers-color-scheme:dark)" href="night.css?v=4">
+<link rel="stylesheet" href="letters.css?v=43"><link rel="stylesheet" href="gallery.css?v=3"><link rel="stylesheet" href="replies.css?v=9"><link rel="stylesheet" href="photo-gift.css?v=4"><link rel="stylesheet" href="palette.css?v=2"><link rel="stylesheet" href="keepsakes.css?v=4"><link rel="stylesheet" href="guest-tools.css?v=5"><link id="nightStyle" rel="stylesheet" media="(prefers-color-scheme:dark)" href="night.css?v=4">
 <script src="theme.js?v=1"></script>
 <main>
 <div id="letters"><div class="stack"><div id="intro">
@@ -396,16 +396,26 @@ html.preparing{overflow:hidden}
 <script>
 (() => {
   const heading = document.getElementById('closingTitle');
-  function linkName(){
-    const code = new URLSearchParams(location.hash.slice(1)).get('to');
-    if (!code || !/^[A-Za-z0-9_-]{2,160}$/.test(code)) return;
-    try {
-      const raw = atob(code.replaceAll('-','+').replaceAll('_','/'));
-      const name = new TextDecoder('utf-8',{fatal:true})
-        .decode(Uint8Array.from(raw,c=>c.charCodeAt(0))).trim().replace(/님$/,'');
-      if (!name || name.length>30 || /[\x00-\x1f\x7f<>\u202a-\u202e\u2066-\u2069]/.test(name)) return;
-      return name;
-    } catch { return ''; }
+  function decodeField(code,limit){
+    if(!code||!/^[A-Za-z0-9_-]{2,160}$/.test(code))return '';
+    try{
+      const raw=atob(code.replaceAll('-','+').replaceAll('_','/'));
+      const value=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(raw,c=>c.charCodeAt(0))).trim();
+      return value.length<=limit&&!/[\x00-\x1f\x7f<>\u202a-\u202e\u2066-\u2069]/.test(value)?value:'';
+    }catch{return ''}
+  }
+  const formal=new URLSearchParams(location.hash.slice(1)).get('tone')==='formal';
+  if(formal){
+    document.getElementById('replySummary').textContent='귀한 걸음으로 함께해 주시겠습니까?';
+    document.getElementById('reminderTitle').textContent='귀한 걸음으로 함께해 주시겠습니까?';
+    for(const id of ['openRsvp','replyNow'])document.getElementById(id).textContent='참석 여부 알려주기';
+    document.getElementById('replyLater').textContent='나중에 답하겠습니다';
+    document.querySelector('#guestbook h2').textContent='축복의 말씀';
+    const lines=document.querySelectorAll('#closingMessage p');
+    lines[1].innerHTML='보내주신 사랑과 가르침을 마음 깊이 새기며<br>서로를 아끼고 배려하는 부부로 살아가겠습니다.';
+    lines[2].innerHTML='저희에게 보내주신 따뜻한 마음이<br>언제나 건강과 행복으로 돌아가기를 기원합니다.';
+    lines[3].textContent='늘 건강하시고 평안하시기를 바랍니다.';
+    document.querySelector('#farewell .signed').textContent='정석과 혜정 올림';
   }
   const nameFonts=new Map();
   window.prepareNameFonts=name=>{
@@ -418,11 +428,19 @@ html.preparing{overflow:hidden}
   };
   let previousName='';
   function greet(){
-    const name=linkName() || '';
-    window.prepareNameFonts(name);
-    document.getElementById('recipient').textContent=name?'To. 소중한 '+name+'님께':'';
-    heading.textContent=name ? '소중한 '+name+'님께' : '소중한 당신에게';
-
+    const params=new URLSearchParams(location.hash.slice(1));
+    if((params.get('tone')==='formal')!==formal){location.reload();return}
+    const group=decodeField(params.get('group'),30);
+    const name=group?'':decodeField(params.get('to'),30).replace(/님$/,'');
+    const prefix=decodeField(params.get('prefix'),12)||'소중한';
+    const endings=[' 여러분께',' 교우 여러분께','에게','께','들께'];
+    const ending=endings[Number(params.get('ending'))]||endings[0];
+    const title=group?prefix+' '+group+ending:name?prefix+' '+name+'님께':'소중한 당신에게';
+    window.prepareNameFonts(title);
+    const recipient=document.getElementById('recipient');
+    recipient.textContent=name||group?'To. '+title:'';
+    recipient.classList.toggle('longRecipient',title.length>15);
+    heading.textContent=title;
     for(const id of ['attendee','writer']){
       const field=document.getElementById(id);
       if(field.value===previousName) field.value=name;
@@ -510,7 +528,7 @@ el('copy').onclick=async()=>{
   }
 };
 </script>
-<script src="envelope.js?v=28"></script><script src="letters.js?v=10"></script><script src="celebration.js?v=9"></script><script src="gallery.js?v=5"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=7"></script><script src="guest-tools.js?v=9"></script><script src="replies.js?v=29"></script></html>
+<script src="envelope.js?v=29"></script><script src="letters.js?v=11"></script><script src="celebration.js?v=9"></script><script src="gallery.js?v=5"></script><script src="handwriting.js?v=14"></script><script src="clock.js?v=5"></script><script src="venue-map.js?v=7"></script><script src="guest-tools.js?v=9"></script><script src="replies.js?v=30"></script></html>
 
 
 

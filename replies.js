@@ -319,7 +319,7 @@
   for(let n=2;n<=6;n++)guests.add(new Option(n+'명',String(n)));
   const thanks=n=>(n?'본인 포함 '+n+'명 참석':'불참석')+' · 다시 누르면 응답이 취소돼요.';
   const popup=get('rsvpDialog'),openRsvp=get('openRsvp'),summary=get('replySummary');
-  const invitation=summary.textContent;
+  const invitation=summary.textContent,replyLabel=openRsvp.textContent;
   let confirmed=null,attendanceKnown=false;
   const reminder=get('rsvpReminder'),reminderKey='jshj-20270424:reminded';
   let lastReminder='',dismissed=false;
@@ -343,7 +343,7 @@
     confirmed=record;
     summary.textContent=!record?invitation:record.status==='참석'
       ?'✓ 참석 예정 · 총 '+record.headcount+'명':'✓ 불참석으로 전달했어요.';
-    openRsvp.textContent=record?'응답 변경':'참석 여부 전달하기';
+    openRsvp.textContent=record?'응답 변경':replyLabel;
   }
   openRsvp.onclick=()=>{
     if(confirmed){

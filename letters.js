@@ -4,7 +4,8 @@
   const all=Array.from(stack.children);
   let sheets=all, phase;
   const menu=document.getElementById('contents'), list=document.getElementById('jumpList');
-  const titles=['저희, 결혼합니다','결혼식 날짜','오시는 길','축하의 편지','마음 전하실 곳','우리의 순간들','사진 선물하기','혼배미사 순서','감사 편지'];
+  const bookTitle=document.querySelector('#guestbook h2').textContent;
+  const titles=['저희, 결혼합니다','결혼식 날짜','오시는 길',bookTitle,'마음 전하실 곳','우리의 순간들','사진 선물하기','혼배미사 순서','감사 편지'];
   function refreshDay(){
     const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
     const value=today<wedding.date?'before':today===wedding.date?'today':'after';
@@ -20,7 +21,7 @@
       sheet.classList.toggle('featured',phase==='today'?sheet.matches('.location,.mass,.photoGift'):phase==='after'&&sheet.matches('.closing,.photoGift'));
     }
     if(menu.open)buildMenu();
-    document.querySelector('.replies').setAttribute('aria-label',phase==='before'?'참석 여부와 방명록':'축하의 편지');
+    document.querySelector('.replies').setAttribute('aria-label',phase==='before'?'참석 여부와 방명록':bookTitle);
     report();
   }
   function buildMenu(){
@@ -29,7 +30,7 @@
       const button=document.createElement('button');
       const num=document.createElement('small');
       num.textContent=String(i+1).padStart(2,'0');
-      const title=sheet.matches('.replies')&&phase==='before'?'참석 여부 · 축하의 편지':titles[all.indexOf(sheet)];
+      const title=sheet.matches('.replies')&&phase==='before'?'참석 여부 · '+bookTitle:titles[all.indexOf(sheet)];
       button.append(num,title);
       if(sheet.classList.contains('featured')){
         const mark=document.createElement('em');

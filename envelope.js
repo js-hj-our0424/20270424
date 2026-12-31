@@ -18,7 +18,9 @@
   };
   for(const [id,value] of Object.entries(details)) document.getElementById(id).textContent = value;
   const caption = document.getElementById('coverCaption');
-  caption.textContent = wedding.coverCaption;
+  caption.textContent = new URLSearchParams(location.hash.slice(1)).get('tone')==='formal'
+    ? '서로 다른 길을 걸어온 두 사람이 이제 한마음으로 평생을 함께하려 합니다.\n저희의 소중한 첫걸음에 함께하시어 따뜻한 축복을 보내주시면 감사하겠습니다.\n귀한 걸음으로 자리를 빛내 주시기를 정중히 청합니다.'
+    : wedding.coverCaption;
   function fitCaption(){
     caption.style.fontSize = '';
     const available = caption.clientWidth;
